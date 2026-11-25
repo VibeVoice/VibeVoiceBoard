@@ -49,7 +49,6 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.latin.R;
 import helium314.keyboard.latin.LatinIME;
 import helium314.keyboard.latin.RichInputMethodSubtype;
-import helium314.keyboard.latin.SuggestedWords;
 import helium314.keyboard.latin.common.ColorType;
 import helium314.keyboard.latin.common.Colors;
 import helium314.keyboard.latin.common.Constants;
@@ -65,6 +64,7 @@ import helium314.keyboard.latin.utils.SubtypeSettings;
 import helium314.keyboard.latin.utils.SubtypeUtilsKt;
 import android.view.inputmethod.InputMethodSubtype;
 import java.util.LinkedHashSet;
+import helium314.keyboard.latin.suggestions.SuggestedWords;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.LanguageOnSpacebarUtils;
 import helium314.keyboard.latin.utils.Log;
@@ -994,7 +994,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         paint.setTextAlign(Align.CENTER);
         paint.setTextSize(mLanguageOnSpacebarTextSize);
         final String spaceText;
-        final LatinIME latinIME = KeyboardSwitcher.getInstance().getLatinIME();
+        final LatinIME latinIME = KeyboardSwitcher.getInstance().getLatinIme();
         if (latinIME != null && latinIME.isRecordingVoice()) {
             // Counting up, because "Transcribing…" on its own says nothing about whether anything
             // is still happening -- a stalled session and a working one look identical.

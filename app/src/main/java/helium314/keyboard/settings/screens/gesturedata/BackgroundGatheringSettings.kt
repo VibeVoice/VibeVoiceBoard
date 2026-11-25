@@ -62,7 +62,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import androidx.core.graphics.drawable.toBitmap
-import helium314.keyboard.latin.AppsManager
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.utils.DeleteButton
 import helium314.keyboard.latin.utils.GestureDataGatheringSettings
@@ -79,6 +78,7 @@ import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.dictionary.DictionaryFactory
 import helium314.keyboard.latin.dictionary.ReadOnlyBinaryDictionary
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.AppsUtils
 import helium314.keyboard.latin.utils.GestureDataGatheringSettings.getAppExclusions
 import helium314.keyboard.latin.utils.GestureDataGatheringSettings.getAppIncludeByDefault
 import helium314.keyboard.latin.utils.ToolbarKey
@@ -220,7 +220,7 @@ fun BackgroundGatheringSettings() {
     LaunchedEffect(Unit) {
         if (packageInfos.isEmpty()) {
             val apps = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                AppsManager(ctx).getPackagesWithNameAndIcon()
+                AppsUtils.getPackagesWithNameAndIcon(ctx.packageManager)
             }
             packageInfos = apps
         }
