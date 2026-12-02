@@ -27,6 +27,9 @@ Audio is streamed to vibevoice.net only while a session is running — while you
 
 If you send a bug report from the settings, the diagnostic log goes with it, and that log can contain text you dictated earlier. The privacy policy at vibevoice.net covers what is processed and how long it is kept.
 
+<b>Make it look like yours</b>
+Pick a keyboard style: VibeVoice, Google style or Samsung style, each with its own key shapes and proportions. Choose an accent colour, or let Auto take it from your phone. Coming from another keyboard? The setup wizard walks you through it in six steps and can match your style and languages.
+
 <b>A real keyboard underneath</b>
 VibeVoice Keyboard is built on HeliBoard, itself derived from AOSP and OpenBoard, and it keeps what that gives you: multilingual typing with per-language layouts, glide typing, clipboard history, one-handed and split modes, a customisable toolbar, adjustable key height and spacing, themes with your own colours, and a layout editor. No ads, no tracking, and no account needed for any of it.
 

@@ -27,6 +27,9 @@ Audio wird nur zu vibevoice.net übertragen, solange eine Sitzung läuft – wä
 
 Wenn du aus den Einstellungen einen Fehlerbericht schickst, geht das Diagnoseprotokoll mit, und darin kann Text stehen, den du vorher diktiert hast. Die Datenschutzerklärung auf vibevoice.net beschreibt, was verarbeitet und wie lange es aufbewahrt wird.
 
+<b>Sieht aus wie deine</b>
+Wähle einen Tastaturstil: VibeVoice, Google-Stil oder Samsung-Stil, jeweils mit eigenen Tastenformen und Proportionen. Such dir eine Akzentfarbe aus, oder lass Auto sie von deinem Handy übernehmen. Du kommst von einer anderen Tastatur? Der Einrichtungsassistent führt dich in sechs Schritten durch und übernimmt auf Wunsch Stil und Sprachen.
+
 <b>Darunter eine richtige Tastatur</b>
 VibeVoice Keyboard baut auf HeliBoard auf, das seinerseits von AOSP und OpenBoard abstammt, und behält, was das mitbringt: mehrsprachiges Tippen mit eigenen Layouts je Sprache, Wischtippen, Zwischenablage-Verlauf, Einhand- und geteilter Modus, anpassbare Werkzeugleiste, einstellbare Tastenhöhe und -abstände, Themes mit eigenen Farben und ein Layout-Editor. Keine Werbung, kein Tracking, und für all das kein Konto.
 
