@@ -25,8 +25,10 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
+import android.graphics.drawable.Drawable;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.accessibility.MainKeyboardAccessibilityDelegate;
@@ -45,6 +47,7 @@ import helium314.keyboard.keyboard.internal.SlidingKeyInputDrawingPreview;
 import helium314.keyboard.keyboard.internal.TimerHandler;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.latin.R;
+import helium314.keyboard.latin.LatinIME;
 import helium314.keyboard.latin.RichInputMethodSubtype;
 import helium314.keyboard.latin.SuggestedWords;
 import helium314.keyboard.latin.common.ColorType;
@@ -54,7 +57,14 @@ import helium314.keyboard.latin.common.CoordinateUtils;
 import helium314.keyboard.latin.define.DebugFlags;
 import helium314.keyboard.latin.settings.DebugSettings;
 import helium314.keyboard.latin.settings.Defaults;
+import helium314.keyboard.latin.settings.KeyboardPreset;
 import helium314.keyboard.latin.settings.Settings;
+import helium314.keyboard.latin.settings.SettingsValues;
+import helium314.keyboard.latin.utils.SubtypeLocaleUtils;
+import helium314.keyboard.latin.utils.SubtypeSettings;
+import helium314.keyboard.latin.utils.SubtypeUtilsKt;
+import android.view.inputmethod.InputMethodSubtype;
+import java.util.LinkedHashSet;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.LanguageOnSpacebarUtils;
 import helium314.keyboard.latin.utils.Log;
@@ -63,6 +73,7 @@ import helium314.keyboard.latin.utils.TypefaceUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.WeakHashMap;
 
 /** A view that is responsible for detecting key presses and touch movements. */
@@ -123,6 +134,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
     private final TimerHandler mTimerHandler;
     private final int mLanguageOnSpacebarHorizontalMargin;
+    private final Drawable mImeSwitcherIcon;
 
     private MainKeyboardAccessibilityDelegate mAccessibilityDelegate;
 
@@ -133,8 +145,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     public MainKeyboardView(final Context context, final AttributeSet attrs, final int defStyle) {
         super(context, attrs, defStyle);
 
-        final DrawingPreviewPlacerView drawingPreviewPlacerView =
-                new DrawingPreviewPlacerView(new ContextThemeWrapper(context, R.style.platformActivityTheme), attrs);
+        final DrawingPreviewPlacerView drawingPreviewPlacerView = new DrawingPreviewPlacerView(
+                new ContextThemeWrapper(context, R.style.platformActivityTheme), attrs);
 
         final TypedArray mainKeyboardViewAttr = context.obtainStyledAttributes(
                 attrs, R.styleable.MainKeyboardView, defStyle, R.style.MainKeyboardView);
@@ -221,6 +233,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
         mLanguageOnSpacebarHorizontalMargin = (int) getResources().getDimension(
                 R.dimen.config_language_on_spacebar_horizontal_margin);
+        mImeSwitcherIcon = ContextCompat.getDrawable(context, R.drawable.ic_ime_switcher);
     }
 
     @Override
@@ -234,7 +247,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             // TODO: Stop returning null.
             return null;
         }
-        final ObjectAnimator animator = (ObjectAnimator)AnimatorInflater.loadAnimator(
+        final ObjectAnimator animator = (ObjectAnimator) AnimatorInflater.loadAnimator(
                 getContext(), resId);
         if (animator != null) {
             animator.setTarget(target);
@@ -253,7 +266,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             animatorToCancel.cancel();
             startFraction = 1.0f - animatorToCancel.getAnimatedFraction();
         }
-        final long startTime = (long)(animatorToStart.getDuration() * startFraction);
+        final long startTime = (long) (animatorToStart.getDuration() * startFraction);
         animatorToStart.start();
         animatorToStart.setCurrentPlayTime(startTime);
     }
@@ -261,8 +274,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     // Implements {@link DrawingProxy#startWhileTypingAnimation(int)}.
     /**
      * Called when a while-typing-animation should be started.
-     * @param fadeInOrOut {@link DrawingProxy#FADE_IN} starts while-typing-fade-in animation.
-     * {@link DrawingProxy#FADE_OUT} starts while-typing-fade-out animation.
+     * 
+     * @param fadeInOrOut {@link DrawingProxy#FADE_IN} starts while-typing-fade-in
+     *                    animation.
+     *                    {@link DrawingProxy#FADE_OUT} starts while-typing-fade-out
+     *                    animation.
      */
     @Override
     public void startWhileTypingAnimation(final int fadeInOrOut) {
@@ -284,19 +300,23 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         PointerTracker.setKeyboardActionListener(listener);
     }
 
-    // TODO: We should reconsider which coordinate system should be used to represent keyboard event.
+    // TODO: We should reconsider which coordinate system should be used to
+    // represent keyboard event.
     public int getKeyX(final int x) {
         return Constants.isValidCoordinate(x) ? mKeyDetector.getTouchX(x) : x;
     }
 
-    // TODO: We should reconsider which coordinate system should be used to represent keyboard event.
+    // TODO: We should reconsider which coordinate system should be used to
+    // represent keyboard event.
     public int getKeyY(final int y) {
         return Constants.isValidCoordinate(y) ? mKeyDetector.getTouchY(y) : y;
     }
 
     /**
-     * Attaches a keyboard to this view. The keyboard can be switched at any time and the
+     * Attaches a keyboard to this view. The keyboard can be switched at any time
+     * and the
      * view will re-layout itself to accommodate the keyboard.
+     * 
      * @see Keyboard
      * @see #getKeyboard()
      * @param keyboard the keyboard to display in this view
@@ -326,8 +346,10 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     }
 
     /**
-     * Enables or disables the key preview popup. This is a popup that shows a magnified
+     * Enables or disables the key preview popup. This is a popup that shows a
+     * magnified
      * version of the depressed key. By default the preview is enabled.
+     * 
      * @param previewEnabled whether or not to enable the key feedback preview
      */
     public void setKeyPreviewPopupEnabled(final boolean previewEnabled) {
@@ -434,7 +456,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         }
     }
 
-    // Implements {@link DrawingProxy#dismissGestureFloatingPreviewTextWithoutDelay()}.
+    // Implements {@link
+    // DrawingProxy#dismissGestureFloatingPreviewTextWithoutDelay()}.
     @Override
     public void dismissGestureFloatingPreviewTextWithoutDelay() {
         mGestureFloatingTextDrawingPreview.dismissGestureFloatingPreviewText();
@@ -480,7 +503,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     @Override
     @Nullable
     public PopupKeysPanel showPopupKeysKeyboard(@NonNull final Key key,
-                                                @NonNull final PointerTracker tracker) {
+            @NonNull final PointerTracker tracker) {
         final PopupKeySpec[] popupKeys = key.getPopupKeys();
         if (popupKeys == null) {
             return null;
@@ -488,10 +511,13 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         Keyboard popupKeysKeyboard = mPopupKeysKeyboardCache.get(key);
         if (popupKeysKeyboard == null) {
             // {@link KeyPreviewDrawParams#mPreviewVisibleWidth} should have been set at
-            // {@link KeyPreviewChoreographer#placeKeyPreview(Key,TextView,KeyboardIconsSet,KeyDrawParams,int,int[]},
-            // though there may be some chances that the value is zero. <code>width == 0</code>
+            // {@link
+            // KeyPreviewChoreographer#placeKeyPreview(Key,TextView,KeyboardIconsSet,KeyDrawParams,int,int[]},
+            // though there may be some chances that the value is zero. <code>width ==
+            // 0</code>
             // will cause zero-division error at
-            // {@link PopupKeysKeyboardParams#setParameters(int,int,int,int,int,int,boolean,int)}.
+            // {@link
+            // PopupKeysKeyboardParams#setParameters(int,int,int,int,int,int,boolean,int)}.
             final boolean isSinglePopupKeyWithPreview = mKeyPreviewDrawParams.isPopupEnabled()
                     && key.hasPreview() && popupKeys.length == 1
                     && mKeyPreviewDrawParams.getVisibleWidth() > 0;
@@ -505,22 +531,25 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
         final View container = key.hasActionKeyPopups() ? mPopupKeysKeyboardForActionContainer
                 : mPopupKeysKeyboardContainer;
-        final PopupKeysKeyboardView popupKeysKeyboardView =
-                container.findViewById(R.id.popup_keys_keyboard_view);
+        final PopupKeysKeyboardView popupKeysKeyboardView = container.findViewById(R.id.popup_keys_keyboard_view);
         popupKeysKeyboardView.setKeyboard(popupKeysKeyboard);
         container.measure(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
 
         final int[] lastCoords = CoordinateUtils.newInstance();
         tracker.getLastCoordinates(lastCoords);
         final boolean keyPreviewEnabled = mKeyPreviewDrawParams.isPopupEnabled() && key.hasPreview();
-        // The popup keys keyboard is usually horizontally aligned with the center of the parent key.
-        // If showPopupKeysKeyboardAtTouchedPoint is true and the key preview is disabled, the more
+        // The popup keys keyboard is usually horizontally aligned with the center of
+        // the parent key.
+        // If showPopupKeysKeyboardAtTouchedPoint is true and the key preview is
+        // disabled, the more
         // keys keyboard is placed at the touch point of the parent key.
         final int pointX = (mConfigShowPopupKeysKeyboardAtTouchedPoint && !keyPreviewEnabled)
                 ? CoordinateUtils.x(lastCoords)
                 : key.getX() + key.getWidth() / 2;
-        // The popup keys keyboard is usually vertically aligned with the top edge of the parent key
-        // (plus vertical gap). If the key preview is enabled, the popup keys keyboard is vertically
+        // The popup keys keyboard is usually vertically aligned with the top edge of
+        // the parent key
+        // (plus vertical gap). If the key preview is enabled, the popup keys keyboard
+        // is vertically
         // aligned with the bottom edge of the visible part of the key preview.
         // {@code mPreviewVisibleOffset} has been set appropriately in
         // {@link KeyboardView#showKeyPreview(PointerTracker)}.
@@ -600,7 +629,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         final int index = event.getActionIndex();
         final int id = event.getPointerId(index);
         final PointerTracker tracker = PointerTracker.getPointerTracker(id);
-        // When a popup keys panel is showing, we should ignore other fingers' single touch events
+        // When a popup keys panel is showing, we should ignore other fingers' single
+        // touch events
         // other than the finger that is showing the popup keys panel.
         if (isShowingPopupKeysPanel() && !tracker.isShowingPopupKeysPanel()
                 && PointerTracker.getActivePointerTrackerCount() == 1) {
@@ -710,24 +740,53 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         super.onDrawKeyTopVisuals(key, canvas, paint, params);
         final int code = key.getCode();
         if (code == Constants.CODE_SPACE) {
-            // If input language are explicitly selected.
-            if (mLanguageOnSpacebarFormatType != LanguageOnSpacebarUtils.FORMAT_TYPE_NONE) {
-                drawLanguageOnSpacebar(key, canvas, paint);
-            }
-            // Whether space key needs to show the "..." popup hint for special purposes
-            if (key.isLongPressEnabled() && mHasMultipleEnabledIMEsOrSubtypes && Settings.getValues().mSpaceForLangChange) {
-                drawKeyPopupHint(key, canvas, paint, params);
-            }
-        } else if (code == KeyCode.LANGUAGE_SWITCH) {
-            drawKeyPopupHint(key, canvas, paint, params);
+            // The spacebar text is the voice input hint, not the language indicator it replaced, so it
+            // must not be gated on the subtype format type: that is FORMAT_TYPE_NONE for the common
+            // single-language setup, which used to hide the hint from most users entirely.
+            drawLanguageOnSpacebar(key, canvas, paint);
+            // No "..." popup hint here: long-pressing space starts voice input and never opens a
+            // popup panel or the IME switcher, see PointerTracker#onLongPressed.
+        } else if (isSamsungPresetView()) {
+            // the Samsung layout has its own globe key: a plain one, without the switcher badge
+        } else if (code == KeyCode.LANGUAGE_SWITCH
+                || ((code == KeyCode.SYMBOL || code == KeyCode.ALPHA) && mHasMultipleEnabledIMEsOrSubtypes)) {
+            // The symbol and alpha keys only carry the switcher badge when there is a switcher to
+            // open. Without the guard they advertised a picker that showInputPickerDialog declines
+            // to show with a single IME, and the long press then fell through to a plain tap on
+            // release -- the badge promised a dialog and delivered a layout switch.
+            drawImeSwitcherIconOnKey(key, canvas);
         }
+    }
+
+    private boolean isSamsungPresetView() {
+        final KeyboardPreset preset = Settings.getValues() != null ? Settings.getValues().mKeyboardPreset : KeyboardPreset.OWN;
+        return preset == KeyboardPreset.SAMSUNG;
+    }
+
+    private void drawImeSwitcherIconOnKey(final Key key, final Canvas canvas) {
+        if (mImeSwitcherIcon == null)
+            return;
+        final int keyWidth = key.getDrawWidth();
+        final int keyHeight = key.getHeight();
+        final float iconSize = Math.min(keyWidth, keyHeight) * 0.35f;
+        final float margin = iconSize * 0.15f;
+        final float x = keyWidth - iconSize - margin;
+        final float y = margin;
+        mImeSwitcherIcon.setBounds(0, 0, (int) iconSize, (int) iconSize);
+        Settings.getValues().mColors.setColor(mImeSwitcherIcon, ColorType.KEY_TEXT);
+        canvas.translate(x, y);
+        mImeSwitcherIcon.draw(canvas);
+        canvas.translate(-x, -y);
     }
 
     private boolean fitsTextIntoWidth(final int width, final String text, final Paint paint) {
         final int maxTextWidth = width - mLanguageOnSpacebarHorizontalMargin * 2;
         paint.setTextScaleX(1.0f);
         final float textWidth = TypefaceUtils.getStringWidth(text, paint);
-        if (textWidth < width) {
+        // maxTextWidth, not width. Comparing against the whole key called any text that merely did
+        // not overrun the key a fit, which is how the margin this method subtracts one line earlier
+        // ended up meaning nothing: the label sat flush against both edges of the space bar.
+        if (textWidth < maxTextWidth) {
             return true;
         }
 
@@ -747,7 +806,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
         final List<Locale> secondaryLocales = Settings.getValues().mSecondaryLocales;
         // avoid showing same language twice
-        final List<Locale> secondaryLocalesToUse = withoutDuplicateLanguages(secondaryLocales, subtype.getLocale().getLanguage());
+        final List<Locale> secondaryLocalesToUse = withoutDuplicateLanguages(secondaryLocales,
+                subtype.getLocale().getLanguage());
         if (!secondaryLocalesToUse.isEmpty()) {
             StringBuilder sb = new StringBuilder(subtype.getMiddleDisplayName());
             final Locale displayLocale = ConfigurationCompatKt.locale(getResources().getConfiguration());
@@ -786,9 +846,23 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         return "";
     }
 
+    // Cache for Gboard spacebar label to avoid allocations per-draw
+    private String mCachedGboardSpacebarText = null;
+    private RichInputMethodSubtype mCachedGboardSubtype = null;
+    private List<Locale> mCachedGboardSecondaryLocales = null;
+    private List<InputMethodSubtype> mCachedGboardEnabledSubtypes = null;
+    private int mCachedGboardWidth = -1;
+
+    // Cache for Samsung spacebar label
+    private String mCachedSamsungSpacebarText = null;
+    private RichInputMethodSubtype mCachedSamsungSubtype = null;
+    private int mCachedSamsungWidth = -1;
+
     private List<Locale> withoutDuplicateLanguages(List<Locale> locales, String mainLanguage) {
-        ArrayList<String> languages = new ArrayList<String>() {{ add(mainLanguage); }};
+        ArrayList<String> languages = new ArrayList<>();
+        languages.add(mainLanguage);
         ArrayList<Locale> newLocales = new ArrayList<>();
+        if (locales == null) return newLocales;
         for (Locale locale : locales) {
             boolean keep = true;
             for (String language : languages) {
@@ -803,6 +877,113 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         return newLocales;
     }
 
+    private String layoutGboardSpacebar(final Paint paint,
+            final RichInputMethodSubtype subtype, final int width) {
+        if (subtype == null) return "";
+        final SettingsValues settingsValues = Settings.getValues();
+        final List<Locale> secondaryLocales = settingsValues != null ? settingsValues.mSecondaryLocales : null;
+        final List<InputMethodSubtype> enabledSubtypes = SubtypeSettings.INSTANCE.getEnabledSubtypes(false);
+
+        if (mCachedGboardSpacebarText != null
+                && width == mCachedGboardWidth
+                && Objects.equals(subtype, mCachedGboardSubtype)
+                && Objects.equals(secondaryLocales, mCachedGboardSecondaryLocales)
+                && Objects.equals(enabledSubtypes, mCachedGboardEnabledSubtypes)) {
+            return mCachedGboardSpacebarText;
+        }
+
+        final List<Locale> secondaryLocalesToUse = withoutDuplicateLanguages(secondaryLocales,
+                subtype.getLocale().getLanguage());
+        final Locale displayLocale = ConfigurationCompatKt.locale(getResources().getConfiguration());
+
+        // Check if multilingual: multiple enabled subtypes or secondary locales
+        final LinkedHashSet<String> languages = new LinkedHashSet<>();
+        final String mainLang = subtype.getLocale().getLanguage();
+        if (!mainLang.isEmpty() && !SubtypeLocaleUtils.NO_LANGUAGE.equals(mainLang)) {
+            languages.add(mainLang);
+        }
+        for (Locale loc : secondaryLocalesToUse) {
+            String l = loc.getLanguage();
+            if (!l.isEmpty() && !SubtypeLocaleUtils.NO_LANGUAGE.equals(l)) {
+                languages.add(l);
+            }
+        }
+        if (enabledSubtypes != null) {
+            for (InputMethodSubtype sub : enabledSubtypes) {
+                Locale loc = SubtypeUtilsKt.locale(sub);
+                String l = loc.getLanguage();
+                if (!l.isEmpty() && !SubtypeLocaleUtils.NO_LANGUAGE.equals(l)) {
+                    languages.add(l);
+                }
+            }
+        }
+
+        String result = "";
+        if (languages.size() > 1) {
+            StringBuilder sb = new StringBuilder();
+            for (String lang : languages) {
+                if (sb.length() > 0) {
+                    sb.append(" • ");
+                }
+                sb.append(lang.toUpperCase(displayLocale));
+            }
+            final String multiText = sb.toString();
+            if (fitsTextIntoWidth(width, multiText, paint)) {
+                result = multiText;
+            }
+        }
+
+        if (result.isEmpty()) {
+            final String middleText = subtype.getMiddleDisplayName();
+            if (fitsTextIntoWidth(width, middleText, paint)) {
+                result = middleText;
+            }
+        }
+
+        mCachedGboardWidth = width;
+        mCachedGboardSubtype = subtype;
+        mCachedGboardSecondaryLocales = secondaryLocales != null ? new ArrayList<>(secondaryLocales) : null;
+        mCachedGboardEnabledSubtypes = enabledSubtypes != null ? new ArrayList<>(enabledSubtypes) : null;
+        mCachedGboardSpacebarText = result;
+        return result;
+    }
+
+    private String layoutSamsungSpacebar(final Paint paint,
+            final RichInputMethodSubtype subtype, final int width) {
+        if (subtype == null) return "";
+        if (mCachedSamsungSpacebarText != null
+                && width == mCachedSamsungWidth
+                && Objects.equals(subtype, mCachedSamsungSubtype)) {
+            return mCachedSamsungSpacebarText;
+        }
+
+        final String middleText = subtype.getMiddleDisplayName();
+        // the language name alone; with the region ("English (UK)") only where the region says something
+        final java.util.Locale locale = subtype.getLocale();
+        final String country = locale.getCountry();
+        final boolean homeRegion = country.isEmpty() || country.equalsIgnoreCase(locale.getLanguage())
+                || (locale.getLanguage().equals("en") && country.equals("US"));
+        final String fullText = subtype.getFullDisplayName();
+        String result = "";
+        if (!homeRegion && fitsTextIntoWidth(width, fullText, paint)) {
+            result = fullText;
+        } else if (fitsTextIntoWidth(width, middleText, paint)) {
+            result = middleText;
+        }
+
+        mCachedSamsungWidth = width;
+        mCachedSamsungSubtype = subtype;
+        mCachedSamsungSpacebarText = result;
+        return result;
+    }
+
+    /** Repaints the space bar alone, for the dictation clock. */
+    public void invalidateSpaceKey() {
+        final Keyboard keyboard = getKeyboard();
+        if (keyboard == null) return;
+        invalidateKey(keyboard.getKey(Constants.CODE_SPACE));
+    }
+
     private void drawLanguageOnSpacebar(final Key key, final Canvas canvas, final Paint paint) {
         final Keyboard keyboard = getKeyboard();
         if (keyboard == null) {
@@ -812,16 +993,31 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         final int height = key.getHeight();
         paint.setTextAlign(Align.CENTER);
         paint.setTextSize(mLanguageOnSpacebarTextSize);
-        final String customText = Settings.getValues().mSpaceBarText;
         final String spaceText;
-        if (!customText.isEmpty()) {
-            spaceText = customText;
-        } else if (DebugFlags.DEBUG_ENABLED) {
-            final String l = KeyboardSwitcher.getInstance().getLocaleAndConfidenceInfo();
-            spaceText = l != null ? l : layoutLanguageOnSpacebar(paint, keyboard.mId.getSubtype(), width);
+        final LatinIME latinIME = KeyboardSwitcher.getInstance().getLatinIME();
+        if (latinIME != null && latinIME.isRecordingVoice()) {
+            // Counting up, because "Transcribing…" on its own says nothing about whether anything
+            // is still happening -- a stalled session and a working one look identical.
+            if (latinIME.isVoiceLinkDegraded()) {
+                // The timer would keep counting up through a tunnel and say that everything is
+                // fine. It is not: nothing is reaching the server. The session is still recording,
+                // so this is a status and not an error, and it goes away by itself.
+                spaceText = getContext().getString(R.string.vibevoice_waiting_for_connection);
+            } else {
+                final long seconds = latinIME.getVoiceElapsedSeconds();
+                spaceText = getContext().getString(R.string.vibevoice_transcribing_timer,
+                        String.format(java.util.Locale.US, "%d:%02d", seconds / 60, seconds % 60));
+            }
+        } else {
+            final KeyboardPreset preset = Settings.getValues() != null ? Settings.getValues().mKeyboardPreset : KeyboardPreset.OWN;
+            if (preset == KeyboardPreset.GBOARD) {
+                spaceText = layoutGboardSpacebar(paint, keyboard.mId.getSubtype(), width);
+            } else if (preset == KeyboardPreset.SAMSUNG) {
+                spaceText = layoutSamsungSpacebar(paint, keyboard.mId.getSubtype(), width);
+            } else {
+                spaceText = getContext().getString(R.string.vibevoice_hold_to_transcribe);
+            }
         }
-        else
-            spaceText = layoutLanguageOnSpacebar(paint, keyboard.mId.getSubtype(), width);
         paint.setTypeface(KeyboardTypeface.resolve(spaceText, Typeface.DEFAULT));
         // Draw language text with shadow
         final float descent = paint.descent();
@@ -837,7 +1033,8 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         paint.setAlpha(mLanguageOnSpacebarAnimAlpha);
         if (!fitsTextIntoWidth(width, spaceText, paint)) {
             final float textWidth = TypefaceUtils.getStringWidth(spaceText, paint);
-            paint.setTextScaleX((width - mLanguageOnSpacebarHorizontalMargin * 2) / textWidth);
+            paint.setTextScaleX(Math.max(MINIMUM_XSCALE_OF_LANGUAGE_NAME,
+                    (width - mLanguageOnSpacebarHorizontalMargin * 2) / textWidth));
         }
         canvas.drawText(spaceText, width / 2f, baseline - descent, paint);
         paint.clearShadowLayer();
@@ -848,5 +1045,11 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
     public void deallocateMemory() {
         super.deallocateMemory();
         mDrawingPreviewPlacerView.deallocateMemory();
+        mCachedGboardSpacebarText = null;
+        mCachedGboardSubtype = null;
+        mCachedGboardSecondaryLocales = null;
+        mCachedGboardEnabledSubtypes = null;
+        mCachedSamsungSpacebarText = null;
+        mCachedSamsungSubtype = null;
     }
 }

@@ -99,6 +99,7 @@ public class SettingsValues {
     public final boolean mOneHandedModeEnabled;
     public final int mOneHandedModeGravity;
     public final float mOneHandedModeScale;
+    public final boolean mDrawKeys;
     public final float mKeyGapScale;
     public final String mShowMorePopupKeys;
     public final List<String> mPopupKeyOrder;
@@ -128,6 +129,7 @@ public class SettingsValues {
     public final boolean mUrlDetectionEnabled;
     public final float mBottomPaddingScale;
     public final float mSidePaddingScale;
+    public final KeyboardPreset mKeyboardPreset;
     public final ToolbarMode mToolbarMode;
     public final boolean mToolbarSwipeDownToHide;
     public final boolean mToolbarHidingGlobal;
@@ -137,7 +139,6 @@ public class SettingsValues {
     public final boolean mAlphaAfterClipHistoryEntry;
     public final EnumSet<KeyboardState.Mode> mAlphaAfterSpace = EnumSet.noneOf(KeyboardState.Mode.class);
     public final boolean mRemoveRedundantPopups;
-    public final String mSpaceBarText;
     public final float mFontSizeMultiplier;
     public final float mHintFontSizeMultiplier;
     public final float mFontSizeMultiplierEmoji;
@@ -156,6 +157,10 @@ public class SettingsValues {
     private final boolean mOverrideShowingSuggestions;
     public final boolean mSuggestClipboardContent;
     public final boolean mIncognitoModeEnabled;
+    /** Whether a dictation session keeps recording after the keyboard is dismissed. */
+    public final boolean mVoiceBackgroundEnabled;
+    /** Whether the floating mark is shown once the keyboard is gone. */
+    public final boolean mVoiceOverlayEnabled;
     public final boolean mLongPressSymbolsForNumpad;
 
     // From the input box
@@ -270,6 +275,8 @@ public class SettingsValues {
             && (mInputAttributes.mShouldShowSuggestions || mOverrideShowingSuggestions) && !mSuggestionStripHiddenPerUserSettings;
         mIncognitoModeEnabled = prefs.getBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE) || mInputAttributes.mNoLearning
                 || mInputAttributes.mIsPasswordField;
+        mVoiceBackgroundEnabled = prefs.getBoolean(Settings.PREF_VOICE_BACKGROUND, Defaults.PREF_VOICE_BACKGROUND);
+        mVoiceOverlayEnabled = prefs.getBoolean(Settings.PREF_OVERLAY_ENABLED, Defaults.PREF_OVERLAY_ENABLED);
         mBottomRowScale = Settings.readBottomRowScale(prefs, isLandscape, isFolded);
         mSpaceSwipeHorizontal = Settings.readHorizontalSpaceSwipe(prefs);
         mSpaceSwipeVertical = Settings.readVerticalSpaceSwipe(prefs);
@@ -311,6 +318,7 @@ public class SettingsValues {
         mUseContactsDictionary = SettingsValues.readUseContactsEnabled(prefs, context);
         mUseAppsDictionary = prefs.getBoolean(Settings.PREF_USE_APPS, Defaults.PREF_USE_APPS);
         mCustomNavBarColor = prefs.getBoolean(Settings.PREF_NAVBAR_COLOR, Defaults.PREF_NAVBAR_COLOR);
+        mDrawKeys = Settings.readDrawKeys(prefs);
         mKeyGapScale = Settings.readKeyGapScale(prefs, isLandscape, isFolded);
         mSettingsValuesForSuggestion = new SettingsValuesForSuggestion(
                 mBlockPotentiallyOffensive,
@@ -319,6 +327,7 @@ public class SettingsValues {
         mSpacingAndPunctuations = new SpacingAndPunctuations(res, mUrlDetectionEnabled);
         mBottomPaddingScale = mIsFloatingKeyboard ? 0f : Settings.readBottomPaddingScale(prefs, isLandscape, isFolded);
         mSidePaddingScale = Settings.readSidePaddingScale(prefs, isLandscape, mIsSplitKeyboardEnabled, isFolded);
+        mKeyboardPreset = Settings.readKeyboardPreset(prefs);
         mLongPressSymbolsForNumpad = prefs.getBoolean(Settings.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD, Defaults.PREFS_LONG_PRESS_SYMBOLS_FOR_NUMPAD);
         mAutoShowToolbar = mToolbarMode == ToolbarMode.EXPANDABLE && prefs.getBoolean(Settings.PREF_AUTO_SHOW_TOOLBAR, Defaults.PREF_AUTO_SHOW_TOOLBAR);
         mAutoHideToolbar = mSuggestionsEnabled && prefs.getBoolean(Settings.PREF_AUTO_HIDE_TOOLBAR, Defaults.PREF_AUTO_HIDE_TOOLBAR);
@@ -332,7 +341,6 @@ public class SettingsValues {
             mAlphaAfterSpace.add(KeyboardState.Mode.NUMPAD);
         }
         mRemoveRedundantPopups = prefs.getBoolean(Settings.PREF_REMOVE_REDUNDANT_POPUPS, Defaults.PREF_REMOVE_REDUNDANT_POPUPS);
-        mSpaceBarText = prefs.getString(Settings.PREF_SPACE_BAR_TEXT, Defaults.PREF_SPACE_BAR_TEXT);
         mFontSizeMultiplier = prefs.getFloat(Settings.PREF_FONT_SCALE, Defaults.PREF_FONT_SCALE);
         mHintFontSizeMultiplier = mShowsHints ? prefs.getFloat(Settings.PREF_HINT_FONT_SCALE, Defaults.PREF_HINT_FONT_SCALE) : 1;
         mFontSizeMultiplierEmoji = prefs.getFloat(Settings.PREF_EMOJI_FONT_SCALE, Defaults.PREF_EMOJI_FONT_SCALE);
@@ -396,14 +404,29 @@ public class SettingsValues {
         return mToolbarMode != ToolbarMode.HIDDEN || !mToolbarHidingGlobal;
     }
 
+    /**
+     * Always false: this fork does not declare READ_CONTACTS.
+     *
+     * The permission check the rest of the contacts path relies on cannot carry this on its own.
+     * PermissionsUtil.checkAllPermissionsGranted returns true unconditionally below API 23, on the
+     * reasoning that a pre-Marshmallow install granted everything up front -- true, but only for
+     * permissions the manifest actually declares. minSdk here is 21, so on Android 5.x that check
+     * said yes to a permission that no longer exists, DictionaryFacilitatorImpl went on adding
+     * TYPE_CONTACTS, and ContactsManager.getValidNames() reached an unguarded ContentResolver.query
+     * that now throws SecurityException on a background executor.
+     *
+     * Deciding it here rather than patching the query is deliberate: this is the one place that
+     * turns the feature on, it is a fork file already, and the twelve upstream files behind it stay
+     * untouched for the next `git merge main`.
+     *
+     * The stored preference is cleared too, so an upgrade that carried use_contacts=true from a
+     * build that did declare the permission does not leave a true value behind for anything reading
+     * the pref directly.
+     */
     private static boolean readUseContactsEnabled(final SharedPreferences prefs, final Context ctx) {
-        final boolean setting = prefs.getBoolean(Settings.PREF_USE_CONTACTS, Defaults.PREF_USE_CONTACTS);
-        if (!setting) return false;
-        if (PermissionsUtil.checkAllPermissionsGranted(ctx, Manifest.permission.READ_CONTACTS)) {
-            return true;
+        if (prefs.getBoolean(Settings.PREF_USE_CONTACTS, Defaults.PREF_USE_CONTACTS)) {
+            prefs.edit().putBoolean(Settings.PREF_USE_CONTACTS, false).apply();
         }
-        // disable if permission not granted
-        prefs.edit().putBoolean(Settings.PREF_USE_CONTACTS, false).apply();
         return false;
     }
 

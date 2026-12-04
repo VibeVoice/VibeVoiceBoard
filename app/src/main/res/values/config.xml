@@ -30,6 +30,10 @@
     <fraction name="config_keyboard_bottom_padding_holo">4.669%p</fraction>
     <fraction name="config_key_vertical_gap_holo">3.527%p</fraction>
     <fraction name="config_key_horizontal_gap_holo">1.089%p</fraction>
+    <!-- Key caps metrics measured from real screenshots (Gboard & Samsung) -->
+    <fraction name="config_key_caps_horizontal_gap">1.28%p</fraction>
+    <fraction name="config_key_caps_vertical_gap">4.8%p</fraction>
+    <dimen name="config_key_caps_corner_radius">5.5dp</dimen>
     <!-- config_popup_keys_keyboard_key_height x -0.5 -->
     <dimen name="config_popup_keys_keyboard_vertical_correction_holo">-26.4dp</dimen>
     <dimen name="config_key_preview_offset_holo">40.0dp</dimen>
@@ -53,6 +57,14 @@
 
     <dimen name="config_suggestions_strip_height">40dp</dimen>
     <dimen name="config_suggestions_strip_edge_key_width">36dp</dimen>
+    <!-- Half the platform default, because the bar is now permanent.
+         It used to fade out after a moment, which meant it only ever appeared to somebody already
+         scrolling: the one person who did not need telling that there was more. Anybody else saw a
+         toolbar with a symbol clipped off the edge and no reason to think it could move. Permanent
+         and thin says the same thing to everyone, all the time, and stays out of the way of a strip
+         that is only 36dp tall. Android draws nothing at all when the content fits, so it is silent
+         exactly when it has nothing to say. -->
+    <dimen name="config_toolbar_scrollbar_size">2dp</dimen>
     <dimen name="config_more_suggestions_row_height">40dp</dimen>
     <integer name="config_max_more_suggestions_row">6</integer>
     <fraction name="config_min_more_suggestions_width">90%</fraction>
