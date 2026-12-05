@@ -85,7 +85,8 @@ class KeyboardSwitcher private constructor() {
     private var emojiPalettes: EmojiPalettesView? = null
 
     // created on init, i.e. only available when set as active input method
-    private lateinit var latinIME: LatinIME
+    lateinit var latinIME: LatinIME
+        private set
     private lateinit var richImm: RichInputMethodManager
     private var isHardwareAcceleratedDrawingEnabled = false
     private lateinit var state: KeyboardState
@@ -100,7 +101,6 @@ class KeyboardSwitcher private constructor() {
     val wrapperView get() = inputView?.wrapperView
     // VibeVoice: waves behind the keyboard
     val voiceWaveView: helium314.keyboard.latin.vibevoice.VoiceWaveView? get() = inputView?.mainKeyboardFrame?.voiceWaveView
-    val latinIme: LatinIME get() = latinIME
     val stripContainer get() = inputView?.stripContainer
     val emojiTabStrip get() = inputView?.emojiTabStrip
     val clipboardStrip get() = inputView?.mainKeyboardFrame?.stripContainer?.clipboardStrip

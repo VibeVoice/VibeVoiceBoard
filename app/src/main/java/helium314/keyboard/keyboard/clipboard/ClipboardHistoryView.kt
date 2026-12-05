@@ -126,7 +126,7 @@ class ClipboardHistoryView @JvmOverloads constructor(
         // shape of bug already cost the suggestion strip once.
         val width = resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_edge_key_width)
         toolbarKeys.forEach { it.layoutParams = LayoutParams(width, LayoutParams.MATCH_PARENT) }
-        KeyboardSwitcher.getInstance().clipboardStrip.let { strip ->
+        KeyboardSwitcher.getInstance().clipboardStrip?.let { strip ->
             // Refit whenever the scroller's width changes, not once: right after inflation the width
             // is still 0 and a single pass did nothing.
             (strip.parent as? View)?.addOnLayoutChangeListener { v, left, _, right, _, oldLeft, _, oldRight, _ ->

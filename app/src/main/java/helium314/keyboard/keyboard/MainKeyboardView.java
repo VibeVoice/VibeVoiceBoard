@@ -994,7 +994,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         paint.setTextAlign(Align.CENTER);
         paint.setTextSize(mLanguageOnSpacebarTextSize);
         final String spaceText;
-        final LatinIME latinIME = KeyboardSwitcher.getInstance().getLatinIme();
+        final LatinIME latinIME = KeyboardSwitcher.getInstance().getLatinIME();
         if (latinIME != null && latinIME.isRecordingVoice()) {
             // Counting up, because "Transcribing…" on its own says nothing about whether anything
             // is still happening -- a stalled session and a working one look identical.
