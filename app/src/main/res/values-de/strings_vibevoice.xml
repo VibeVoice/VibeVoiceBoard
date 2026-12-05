@@ -122,6 +122,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="vibevoice_trial_over">Deine Gratis-Minuten sind aufgebraucht. Verknüpf ein VibeVoice-Konto, um weiter zu diktieren – 30 Minuten im Monat, kostenlos.</string>
     <string name="setup_step1_turn_on">"Einschalten"</string>
     <string name="setup_step1_turn_on_instruction">"Aktiviere %s in den Systemeinstellungen und wähle es als deine Tastatur aus."</string>
+    <string name="setup_step1_action_enable">"Einstellungen öffnen und Schalter bei %s einschalten"</string>
     <string name="setup_step1_tick_enable">"%s aktivieren"</string>
     <string name="setup_step1_tick_select">Als Tastatur auswählen</string>
     <string name="setup_step1_action_switch">"Zu %s wechseln"</string>

@@ -4,6 +4,7 @@ package helium314.keyboard.settings
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Bundle
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.compose.BackHandler
@@ -491,7 +492,7 @@ fun WelcomeWizard(
                     ) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                painterResource(if (isImeEnabled) R.drawable.ic_setup_check else R.drawable.ic_setup_select),
+                                painterResource(if (isImeEnabled) R.drawable.ic_setup_check else R.drawable.ic_setup_open),
                                 null,
                                 Modifier.padding(end = 10.dp).size(24.dp),
                                 tint = if (isImeEnabled) Brand.accent(dark) else textColorDim
@@ -507,7 +508,7 @@ fun WelcomeWizard(
                         Spacer(Modifier.height(12.dp))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                painterResource(if (isImeCurrent) R.drawable.ic_setup_check else R.drawable.ic_setup_select),
+                                painterResource(if (isImeCurrent) R.drawable.ic_setup_check else R.drawable.ic_setup_open),
                                 null,
                                 Modifier.padding(end = 10.dp).size(24.dp),
                                 tint = if (isImeCurrent) Brand.accent(dark) else textColorDim
@@ -526,13 +527,25 @@ fun WelcomeWizard(
                         !isImeEnabled -> {
                             ActionRow(
                                 R.drawable.ic_setup_key,
-                                stringResource(R.string.setup_step1_action),
+                                stringResource(R.string.setup_step1_action_enable, appName),
                                 active = true
                             ) {
-                                val intent = Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).apply {
+                                val plain = Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).apply {
                                     addCategory(Intent.CATEGORY_DEFAULT)
                                 }
-                                launcher.launch(intent)
+                                // Ask the system to highlight our entry; OEMs that ignore the extras just open the list.
+                                val imeId = imm.inputMethodList.firstOrNull { it.packageName == ctx.packageName }?.id
+                                try {
+                                    if (imeId == null) throw IllegalStateException("no ime id")
+                                    val highlighted = Intent(plain).apply {
+                                        putExtra(":settings:fragment_args_key", imeId)
+                                        putExtra("settings:fragment_args_key", imeId)
+                                        putExtra(":settings:show_fragment_args", Bundle().apply { putString(":settings:fragment_args_key", imeId) })
+                                    }
+                                    launcher.launch(highlighted)
+                                } catch (_: Exception) {
+                                    launcher.launch(plain)
+                                }
                             }
                         }
                         !isImeCurrent -> {
