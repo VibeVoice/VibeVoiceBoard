@@ -9,7 +9,7 @@ object Links {
     const val DICTIONARY_EMOJI_CLDR_SUFFIX = "emoji_cldr_signal_dictionaries/"
     const val GITHUB = "https://github.com/VibeVoice/VibeVoiceBoard"
     const val PRIVACY_POLICY = "https://vibevoice.net/privacy"
-    const val LICENSE = "$GITHUB/blob/main/LICENSE"
+    const val LICENSE = "$GITHUB/blob/HEAD/LICENSE"
     const val GESTURE_DATA_VIDEO_PEERTUBE = "https://makertube.net/w/cQECfDkuLGR9eUQquUEo4K"
     const val GESTURE_DATA_VIDEO_YOUTUBE = "https://youtu.be/CyjumVTWtJA"
     const val BACKGROUND_GESTURE_DATA_VIDEO_PEERTUBE = "https://makertube.net/w/pPywMiF7kjumFfMrQKHzoU"
