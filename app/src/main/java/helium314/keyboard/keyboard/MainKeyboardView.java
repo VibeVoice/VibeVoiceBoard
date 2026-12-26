@@ -1036,6 +1036,13 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             paint.setTextScaleX(Math.max(MINIMUM_XSCALE_OF_LANGUAGE_NAME,
                     (width - mLanguageOnSpacebarHorizontalMargin * 2) / textWidth));
         }
+        // Squeezing stops at MINIMUM_XSCALE_OF_LANGUAGE_NAME, so a long label on a narrow phone would
+        // still run past the bar. Shrink it instead. The text size is set anew on every draw.
+        final float labelWidth = TypefaceUtils.getStringWidth(spaceText, paint);
+        final float maxLabelWidth = width * 0.9f;
+        if (labelWidth > maxLabelWidth) {
+            paint.setTextSize(paint.getTextSize() * maxLabelWidth / labelWidth);
+        }
         canvas.drawText(spaceText, width / 2f, baseline - descent, paint);
         paint.clearShadowLayer();
         paint.setTextScaleX(1.0f);
