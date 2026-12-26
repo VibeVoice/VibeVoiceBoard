@@ -1,6 +1,6 @@
 Stop typing. Start speaking.
 
-VibeVoice Keyboard ist eine vollwertige Android-Tastatur mit eingebautem Diktat. Tippe oben auf die Marke oder halte die Leertaste, sag was du meinst, und der Text steht in dem Feld, in dem du sowieso schon warst – Nachricht, E-Mail, Dokument, Commit-Message. Es ist zuerst eine Tastatur: alles andere am Tippen funktioniert genau wie vorher.
+VibeVoice Keyboard ist eine vollwertige Android-Tastatur mit eingebautem Diktat. Tippe oben auf das VibeVoice-Logo, sag was du meinst, tippe noch einmal darauf, und der Text steht in dem Feld, in dem du sowieso schon warst – Nachricht, E-Mail, Dokument, Commit-Message. Du kannst auch mit langem Druck auf die Leertaste starten und mit einem Tipp darauf stoppen. Es ist zuerst eine Tastatur: alles andere am Tippen funktioniert genau wie vorher.
 
 <b>Die Satzzeichen kommen von selbst</b>
 Kommas, Punkte, Fragezeichen und Satzgrenzen entstehen daraus, wie du sprichst – nicht daraus, dass du „Komma" sagst. Die Großschreibung ebenso. Ein diktierter Absatz sieht aus wie ein geschriebener.
@@ -23,12 +23,12 @@ Die Transkription läuft auf dem VibeVoice-Dienst, nicht auf deinem Gerät. Der 
 Alles andere an der Tastatur funktioniert ohne Konto und ohne Netz.
 
 <b>Was das Gerät verlässt</b>
-Audio wird nur zu vibevoice.net übertragen, solange eine Sitzung läuft – während du die Leertaste hältst oder nachdem du auf die Marke getippt hast, und die Tastatur sichtbar aufnimmt. Zu keinem anderen Zeitpunkt wird etwas gesendet. Aufnahmen werden gelöscht, sobald das Transkript vorliegt oder der Versuch fehlschlägt.
+Audio wird nur zu vibevoice.net übertragen, solange eine Sitzung läuft: vom Start des Diktats bis zum Stoppen, während die Tastatur sichtbar aufnimmt. Zu keinem anderen Zeitpunkt wird etwas gesendet. Aufnahmen werden gelöscht, sobald das Transkript vorliegt oder der Versuch fehlschlägt.
 
 Wenn du aus den Einstellungen einen Fehlerbericht schickst, geht das Diagnoseprotokoll mit, und darin kann Text stehen, den du vorher diktiert hast. Die Datenschutzerklärung auf vibevoice.net beschreibt, was verarbeitet und wie lange es aufbewahrt wird.
 
 <b>Darunter eine richtige Tastatur</b>
-VibeVoice Keyboard baut auf HeliBoard auf, das seinerseits von AOSP und OpenBoard abstammt, und behält, was das mitbringt: mehrsprachiges Tippen mit eigenen Layouts je Sprache, Wischtippen, Zwischenablage-Verlauf, Einhand- und geteilter Modus, anpassbare Werkzeugleiste, einstellbare Tastenhöhe und -abstände, Themes mit eigenen Farben und ein Layout-Editor. Keine Werbung, kein Tracking, und für all das kein Konto.
+VibeVoice Keyboard baut auf HeliBoard auf, das seinerseits von AOSP und OpenBoard abstammt, und behält, was das mitbringt: mehrsprachiges Tippen mit eigenen Layouts je Sprache, Zwischenablage-Verlauf, Einhand- und geteilter Modus, anpassbare Werkzeugleiste, einstellbare Tastenhöhe und -abstände, Themes mit eigenen Farben und ein Layout-Editor. Keine Werbung, kein Tracking, und für all das kein Konto.
 
 Freie Software unter der GNU General Public License v3.0.
 Quellcode: https://github.com/VibeVoice/VibeVoiceBoard
