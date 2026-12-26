@@ -160,7 +160,7 @@
     <string name="vibevoice_waiting_for_connection">Waiting for connection…</string>
     <!-- Shown when an outage lasted longer than the buffered audio could survive. -->
     <string name="vibevoice_connection_lost">The connection dropped. What was transcribed up to that point has been inserted.</string>
-    <string name="vibevoice_hold_to_transcribe">Hold to dictate</string>
+    <string name="vibevoice_hold_to_transcribe">Long-press to dictate</string>
     <string name="privacy_policy">Privacy Policy</string>
     <!-- Bug reporting strings -->
     <string name="vibevoice_report_bug_title">Report a Bug</string>
@@ -803,7 +803,7 @@ language, hence "No language". -->
     <string name="setup_try_phase_b_title">Nice.</string>
     <string name="setup_try_phase_b_instruction">Now the other half — let it hear you.</string>
     <string name="setup_try_phase_c_title">Tap the mark and say something.</string>
-    <string name="setup_try_phase_c_instruction">Tap the V at the top right of the keyboard, or hold the space bar.</string>
+    <string name="setup_try_phase_c_instruction">Tap the V at the top right of the keyboard, speak, and tap it again. Or long-press the space bar to start and tap it to stop.</string>
     <string name="setup_try_trial_connecting">Setting up your free trial minutes…</string>
     <string name="setup_try_trial_retry">Couldn’t connect to VibeVoice. Tap to retry.</string>
 

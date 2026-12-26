@@ -33,7 +33,7 @@ AUFNAHME
 --------
 1. Dunkles Tastatur-Theme einstellen.
 2. Chat öffnen, ins Eingabefeld tippen.
-3. Diktat starten (V oben rechts oder Leertaste halten).
+3. Diktat starten (V oben rechts antippen oder Leertaste lang drücken; gestoppt wird mit einem Tipp).
 4. Einen Satz sprechen, der Kommas erzwingt — z. B. „Ich bin gleich da, bring bitte Brot
    mit, und ruf an, wenn es später wird."
 5. **Während du sprichst** den Screenshot auslösen. Die Wellen stehen dann hoch.

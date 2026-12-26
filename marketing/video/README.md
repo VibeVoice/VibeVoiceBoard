@@ -5,7 +5,7 @@ Screen recordings from the phone, unedited. 1080 x 2340, H.264, with the narrati
 | File | Length | What it shows |
 |---|---|---|
 | `background-dictation.mp4` | 25 s | Dictation started in Keep Notes, the app left, the floating mark on the home screen, the foreground-service notification reading *"VibeVoice is listening / Waiting for speech… / Stop"*, then back in the app with the transcript having continued the whole time |
-| `gestures.mp4` | 19 s | The two ways to start a session: the mark in the toolbar, and holding the space bar |
+| `gestures.mp4` | 19 s | The two ways to start a session: tapping the mark in the toolbar, and long-pressing the space bar (tap it to stop) |
 
 ## Why `background-dictation.mp4` is kept as it is
 
