@@ -60,8 +60,8 @@ The setup wizard fetches the free trial minutes, once per installation, so dicta
 have an account. To continue afterwards, open the keyboard settings, go to _VibeVoice typing_ and link
 your account: the app shows a code that you enter in your browser.
 
-* Start with the microphone key in the toolbar, or by long-pressing the space bar.
-* Tap the space bar to stop.
+* Start by tapping the VibeVoice logo in the toolbar, or by long-pressing the space bar.
+* Tap the VibeVoice logo again, or tap the space bar, to stop.
 
 # Building from source
 
