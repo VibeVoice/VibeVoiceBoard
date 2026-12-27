@@ -798,7 +798,7 @@ language, hence "No language". -->
     <string name="setup_try_phase_a_title">"Your keyboard is ready."</string>
     <string name="setup_try_phase_a_instruction">Type something.</string>
     <string name="setup_try_phase_b_title">Nice.</string>
-    <string name="setup_try_phase_b_instruction">Now the other half — let it hear you.</string>
+    <string name="setup_try_phase_b_instruction">The other half: let it hear you.</string>
     <string name="setup_try_phase_c_title">Tap the mark and say something.</string>
     <string name="setup_try_phase_c_instruction">Tap the V at the top right of the keyboard, speak, and tap it again. Or long-press the space bar to start and tap it to stop.</string>
     <string name="setup_try_trial_connecting">Setting up your free trial minutes…</string>
