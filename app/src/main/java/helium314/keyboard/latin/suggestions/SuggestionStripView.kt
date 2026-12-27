@@ -894,7 +894,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                     badgedVoiceIcon = MicBadgeDrawable.of(resources, icon)
                     badgedVoiceIconKey = key
                 }
-                badgedVoiceIcon?.constantState?.newDrawable(resources)?.mutate() ?: badgedVoiceIcon
+                badgedVoiceIcon
             }
             button.setImageDrawable(drawable)
             // No "pinned" highlight to preserve any more: the key is not in the toolbar and not in
