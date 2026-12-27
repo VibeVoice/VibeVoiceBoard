@@ -167,15 +167,33 @@ fun WelcomeWizard(
 ) {
     val ctx = LocalContext.current
     val imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    var step by rememberSaveable { mutableIntStateOf(STEP_HERO) }
+    // Where the user got to is stored, so that a wizard swiped away comes back to the same place.
+    var step by rememberSaveable { mutableIntStateOf(
+        SetupState.resumeStep(
+            ctx.prefs().getInt(KeySettings.PREF_SETUP_STEP, Defaults.PREF_SETUP_STEP),
+            UncachedInputMethodManagerUtils.isThisImeEnabled(ctx, imm),
+            UncachedInputMethodManagerUtils.isThisImeCurrent(ctx, imm)
+        ).coerceIn(STEP_HERO, STEP_DONE)
+    ) }
 
     // Answers that outlive their step. The previous-keyboard answer from the language step
     // pre-selects the style on the last one; the style, once chosen or pre-selected, is remembered
     // so that stepping back and forth does not apply it again.
-    var previousName by rememberSaveable { mutableStateOf(PreviousKeyboard.DEFAULT.name) }
+    var previousName by rememberSaveable {
+        mutableStateOf(ctx.prefs().getString(KeySettings.PREF_SETUP_PREVIOUS_KEYBOARD, null) ?: PreviousKeyboard.DEFAULT.name)
+    }
     var mainTag by rememberSaveable { mutableStateOf<String?>(null) }
     var secondTag by rememberSaveable { mutableStateOf<String?>(null) }
-    var stylePresetName by rememberSaveable { mutableStateOf<String?>(null) }
+    var stylePresetName by rememberSaveable { mutableStateOf(ctx.prefs().getString(KeySettings.PREF_SETUP_STYLE, null)) }
+
+    LaunchedEffect(step, previousName, stylePresetName) {
+        ctx.prefs().edit()
+            .putBoolean(KeySettings.PREF_SETUP_STARTED, true)
+            .putInt(KeySettings.PREF_SETUP_STEP, step)
+            .putString(KeySettings.PREF_SETUP_PREVIOUS_KEYBOARD, previousName)
+            .putString(KeySettings.PREF_SETUP_STYLE, stylePresetName)
+            .apply()
+    }
 
     // Derived IME states for Step 1
     var isImeEnabled by remember { mutableStateOf(UncachedInputMethodManagerUtils.isThisImeEnabled(ctx, imm)) }
@@ -467,7 +485,11 @@ fun WelcomeWizard(
             WizardHero(closing = false) { step = STEP_TURN_ON }
         } else if (step == STEP_DONE) {
             WizardHero(closing = true) {
-                ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false).apply()
+                ctx.prefs().edit()
+                    .putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false)
+                    .putBoolean(KeySettings.PREF_SETUP_FINISHED, true)
+                    .putInt(KeySettings.PREF_SETUP_STEP, STEP_HERO)
+                    .apply()
                 finish()
             }
         } else {
@@ -617,6 +639,7 @@ fun WelcomeWizard(
                     // Reset PREF_HAS_DICTATED on entering Step 2, and listen for dictation events from LatinIME
                     DisposableEffect(step) {
                         if (step == STEP_PRACTICE) {
+                            val dictatedBefore = ctx.prefs().getBoolean(KeySettings.PREF_HAS_DICTATED, Defaults.PREF_HAS_DICTATED)
                             ctx.prefs().edit().putBoolean(KeySettings.PREF_HAS_DICTATED, false).apply()
                             val listener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
                                 if (key == KeySettings.PREF_HAS_DICTATED && prefs.getBoolean(KeySettings.PREF_HAS_DICTATED, false)) {
@@ -626,6 +649,7 @@ fun WelcomeWizard(
                             ctx.prefs().registerOnSharedPreferenceChangeListener(listener)
                             onDispose {
                                 ctx.prefs().unregisterOnSharedPreferenceChangeListener(listener)
+                                if (dictatedBefore) ctx.prefs().edit().putBoolean(KeySettings.PREF_HAS_DICTATED, true).apply()
                             }
                         } else {
                             onDispose {}
