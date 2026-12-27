@@ -154,7 +154,6 @@
     <!-- Spacebar text shown while VibeVoice transcription is active -->
     <string name="vibevoice_transcribing">Transcribing…</string>
     <!-- On the space bar while a session runs. %s is the elapsed time, m:ss. -->
-    <string name="vibevoice_transcribing_timer">Transcribing… %s</string>
     <!-- Shown on the space bar while the link is too poor to stream into. Not an error: the
          session is still recording, and this disappears when the connection comes back. -->
     <string name="vibevoice_waiting_for_connection">Waiting for connection…</string>
@@ -1541,4 +1540,7 @@ New dictionary:
     <string name="setup_try_phase_b_title_untyped">Now try your voice.</string>
     <string name="setup_try_type_hint">Type here…</string>
     <string name="setup_mic_denied">No microphone, no voice typing. Typing still works. You can allow it later.</string>
+    <string name="vibevoice_listening_timer">Listening, tap to stop %s</string>
+    <string name="vibevoice_mic_continue">Continue</string>
+    <string name="vibevoice_mic_on">Microphone on. Tap the V to start.</string>
 </resources>

@@ -1114,6 +1114,7 @@ public class LatinIME extends InputMethodService implements
         }
 
         // A field again, and a session may have been talking into nothing while there was none.
+        confirmMicGranted();
         if (mIsRecordingVoice) {
             VibeVoiceDebugLogger.log("onStartInputView while dictating, restarting=" + restarting
                     + " (" + voiceFieldState() + ")");
@@ -1159,6 +1160,7 @@ public class LatinIME extends InputMethodService implements
         // end of a session, or it would sit over the keyboard that replaced it.
         VoiceOverlay.hide(this);
         syncVoiceWaves();
+        confirmMicGranted();
     }
 
     @Override
@@ -1740,6 +1742,30 @@ public class LatinIME extends InputMethodService implements
     private volatile boolean mVoiceLinkDegraded = false;
 
     /** Whether the link is currently too poor to stream into. Read by the space bar. */
+    /** Stopped by the user, the last words still on their way. */
+    public boolean isStoppingVoice() {
+        return mIsStoppingVoice;
+    }
+
+    private void redrawSpaceKey() {
+        final MainKeyboardView view = mKeyboardSwitcher == null ? null : mKeyboardSwitcher.getMainKeyboardView();
+        if (view != null) view.invalidateSpaceKey();
+    }
+
+    /** Says that the permission asked for from the voice key is there now, once the keyboard is back. */
+    private void confirmMicGranted() {
+        mUiHandler.post(() -> {
+            final long grantedAt = PermissionActivity.getMicGrantedAt();
+            if (grantedAt == 0L) return;
+            final boolean stale = android.os.SystemClock.elapsedRealtime() - grantedAt > MIC_GRANTED_MESSAGE_WINDOW_MS;
+            if (stale || mKeyboardSwitcher.showVoiceBanner(getString(R.string.vibevoice_mic_on))) {
+                PermissionActivity.setMicGrantedAt(0L);
+            }
+        });
+    }
+
+    private static final long MIC_GRANTED_MESSAGE_WINDOW_MS = 60_000L;
+
     public boolean isVoiceLinkDegraded() {
         return mVoiceLinkDegraded;
     }
@@ -1856,6 +1882,7 @@ public class LatinIME extends InputMethodService implements
                     android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 android.content.Intent intent = new android.content.Intent(this, PermissionActivity.class);
                 intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                intent.putExtra(PermissionActivity.EXTRA_FROM_KEYBOARD, true);
                 startActivity(intent);
                 return;
             }
@@ -1869,6 +1896,7 @@ public class LatinIME extends InputMethodService implements
                 mIsStoppingVoice = true;
                 VoiceSessionService.showFinishing();
                 mVibeVoiceClient.stopStreaming();
+                redrawSpaceKey();
                 return;
             }
 
@@ -2080,6 +2108,7 @@ public class LatinIME extends InputMethodService implements
                         // the pending final result still arrives. Do NOT finish the session here —
                         // doing so is what used to drop the already-transcribed text on the floor.
                         mIsStoppingVoice = true;
+                        redrawSpaceKey();
                     });
                 }
 

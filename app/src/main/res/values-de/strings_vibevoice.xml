@@ -31,7 +31,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="vibevoice_mic_busy">Das Mikrofon wird von einer anderen App benutzt. Diktat beendet.</string>
     <string name="vibevoice_mic_unavailable">Das Mikrofon liefert nichts mehr. Diktat beendet.</string>
     <string name="vibevoice_transcribing">Transkribiere…</string>
-    <string name="vibevoice_transcribing_timer">Transkribiere… %s</string>
     <string name="vibevoice_waiting_for_connection">Warte auf Verbindung…</string>
     <string name="vibevoice_connection_lost">Die Verbindung ist abgerissen. Das bis dahin Erkannte wurde eingefügt.</string>
     <string name="vibevoice_hold_to_transcribe">Diktat: lang drücken</string>
@@ -211,4 +210,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_try_phase_b_title_untyped">Jetzt probier deine Stimme aus.</string>
     <string name="setup_try_type_hint">Hier tippen…</string>
     <string name="setup_mic_denied">Ohne Mikrofon keine Spracheingabe. Tippen geht weiterhin. Du kannst es später erlauben.</string>
+    <string name="vibevoice_listening_timer">Höre zu, tippen zum Stoppen %s</string>
+    <string name="vibevoice_mic_continue">Weiter</string>
+    <string name="vibevoice_mic_on">Mikrofon an. Tippe auf das V, um zu beginnen.</string>
 </resources>
