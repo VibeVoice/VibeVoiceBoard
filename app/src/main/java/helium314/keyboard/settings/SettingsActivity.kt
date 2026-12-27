@@ -77,7 +77,11 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     fun openSetupWizard() {
         prefs.edit {
             putBoolean(Settings.PREF_VOICE_KEY_PULSE, false)
-            putBoolean(Settings.PREF_HAS_DICTATED, false)
+            putBoolean(Settings.PREF_SETUP_STARTED, true)
+            putBoolean(Settings.PREF_SETUP_FINISHED, false)
+            putInt(Settings.PREF_SETUP_STEP, 0)
+            remove(Settings.PREF_SETUP_PREVIOUS_KEYBOARD)
+            remove(Settings.PREF_SETUP_STYLE)
         }
         showWizardTrigger.value++
     }
@@ -120,8 +124,13 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                     val crashReports by crashReportFiles.collectAsState()
                     val crashFilePicker = filePicker { saveCrashReports(it) }
                     var showWelcomeWizard by rememberSaveable { mutableStateOf(
-                        !UncachedInputMethodManagerUtils.isThisImeCurrent(this, imm)
-                                || !UncachedInputMethodManagerUtils.isThisImeEnabled(this, imm)
+                        SetupState.shouldShowWizard(
+                            imeEnabled = UncachedInputMethodManagerUtils.isThisImeEnabled(this, imm),
+                            imeCurrent = UncachedInputMethodManagerUtils.isThisImeCurrent(this, imm),
+                            started = prefs.getBoolean(Settings.PREF_SETUP_STARTED, Defaults.PREF_SETUP_STARTED),
+                            finished = prefs.getBoolean(Settings.PREF_SETUP_FINISHED, Defaults.PREF_SETUP_FINISHED),
+                            deepLink = startDestination != null
+                        )
                     ) }
                     var wizardKey by rememberSaveable { mutableIntStateOf(0) }
                     val triggerCount by showWizardTrigger.collectAsState()

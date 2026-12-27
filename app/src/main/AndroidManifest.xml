@@ -132,8 +132,12 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
             android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:noHistory="true"
             android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>
 
+        <!-- A task of its own: opened from the keyboard it must lie over the app being typed in, not
+             bring our settings forward, so that closing it lands back in that app. -->
         <activity android:name="helium314.keyboard.latin.vibevoice.PermissionActivity"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
             android:exported="false" />
 
         <!-- Broadcast receivers -->

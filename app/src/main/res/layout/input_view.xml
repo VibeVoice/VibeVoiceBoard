@@ -15,4 +15,22 @@
     <include
         android:id="@+id/main_keyboard_frame"
         layout="@layout/main_keyboard_frame" />
+    <!-- Dictation messages. In the keyboard itself, not a toast: without the notification permission
+         Android 13+ drops the toasts of an app that is not in front, and a keyboard never is.
+         Last child, so it is drawn over the keys. -->
+    <TextView
+        android:id="@+id/voice_banner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="12dp"
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="12dp"
+        android:gravity="center"
+        android:background="@drawable/toast_background"
+        android:elevation="8dp"
+        android:textColor="@android:color/white"
+        android:textSize="16sp"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
 </helium314.keyboard.latin.InputView>

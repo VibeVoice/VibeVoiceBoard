@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -61,6 +60,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.LocalContentColor
@@ -93,6 +93,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.res.painterResource
@@ -167,15 +169,41 @@ fun WelcomeWizard(
 ) {
     val ctx = LocalContext.current
     val imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    var step by rememberSaveable { mutableIntStateOf(STEP_HERO) }
+    // Where the user got to is stored, so that a wizard swiped away comes back to the same place.
+    var step by rememberSaveable { mutableIntStateOf(
+        SetupState.resumeStep(
+            ctx.prefs().getInt(KeySettings.PREF_SETUP_STEP, Defaults.PREF_SETUP_STEP),
+            UncachedInputMethodManagerUtils.isThisImeEnabled(ctx, imm),
+            UncachedInputMethodManagerUtils.isThisImeCurrent(ctx, imm)
+        ).coerceIn(STEP_HERO, STEP_DONE)
+    ) }
 
     // Answers that outlive their step. The previous-keyboard answer from the language step
     // pre-selects the style on the last one; the style, once chosen or pre-selected, is remembered
     // so that stepping back and forth does not apply it again.
-    var previousName by rememberSaveable { mutableStateOf(PreviousKeyboard.DEFAULT.name) }
+    // Null until the question is answered: it has no preselected answer.
+    var previousName by rememberSaveable {
+        mutableStateOf(ctx.prefs().getString(KeySettings.PREF_SETUP_PREVIOUS_KEYBOARD, null))
+    }
     var mainTag by rememberSaveable { mutableStateOf<String?>(null) }
     var secondTag by rememberSaveable { mutableStateOf<String?>(null) }
-    var stylePresetName by rememberSaveable { mutableStateOf<String?>(null) }
+    var stylePresetName by rememberSaveable { mutableStateOf(ctx.prefs().getString(KeySettings.PREF_SETUP_STYLE, null)) }
+
+    val initialImeEnabled = remember { UncachedInputMethodManagerUtils.isThisImeEnabled(ctx, imm) }
+    LaunchedEffect(step, previousName, stylePresetName) {
+        val prefs = ctx.prefs()
+        val started = prefs.getBoolean(KeySettings.PREF_SETUP_STARTED, Defaults.PREF_SETUP_STARTED)
+        val finished = prefs.getBoolean(KeySettings.PREF_SETUP_FINISHED, Defaults.PREF_SETUP_FINISHED)
+        if (!SetupState.shouldMarkStarted(initialImeEnabled, started, finished)) {
+            return@LaunchedEffect
+        }
+        prefs.edit()
+            .putBoolean(KeySettings.PREF_SETUP_STARTED, true)
+            .putInt(KeySettings.PREF_SETUP_STEP, step)
+            .putString(KeySettings.PREF_SETUP_PREVIOUS_KEYBOARD, previousName)
+            .putString(KeySettings.PREF_SETUP_STYLE, stylePresetName)
+            .apply()
+    }
 
     // Derived IME states for Step 1
     var isImeEnabled by remember { mutableStateOf(UncachedInputMethodManagerUtils.isThisImeEnabled(ctx, imm)) }
@@ -467,7 +495,11 @@ fun WelcomeWizard(
             WizardHero(closing = false) { step = STEP_TURN_ON }
         } else if (step == STEP_DONE) {
             WizardHero(closing = true) {
-                ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false).apply()
+                ctx.prefs().edit()
+                    .putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false)
+                    .putBoolean(KeySettings.PREF_SETUP_FINISHED, true)
+                    .putInt(KeySettings.PREF_SETUP_STEP, STEP_HERO)
+                    .apply()
                 finish()
             }
         } else {
@@ -482,7 +514,12 @@ fun WelcomeWizard(
                         stringResource(R.string.setup_step1_turn_on),
                         stringResource(R.string.setup_step1_turn_on_instruction, appName)
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.setup_step1_android_warning),
+                        style = MaterialTheme.typography.bodyMedium.merge(color = Brand.textDim(dark)),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(12.dp))
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -598,6 +635,9 @@ fun WelcomeWizard(
                     var phase by rememberSaveable { mutableStateOf(TryPhase.A) }
                     var practiceText by rememberSaveable { mutableStateOf("") }
                     var hasDictated by rememberSaveable { mutableStateOf(false) }
+                    var micDenied by rememberSaveable { mutableStateOf(false) }
+                    val focusManager = LocalFocusManager.current
+                    val softKeyboard = LocalSoftwareKeyboardController.current
                     var micGranted by rememberSaveable {
                         mutableStateOf(ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO)
                                 == PackageManager.PERMISSION_GRANTED)
@@ -617,6 +657,7 @@ fun WelcomeWizard(
                     // Reset PREF_HAS_DICTATED on entering Step 2, and listen for dictation events from LatinIME
                     DisposableEffect(step) {
                         if (step == STEP_PRACTICE) {
+                            val dictatedBefore = ctx.prefs().getBoolean(KeySettings.PREF_HAS_DICTATED, Defaults.PREF_HAS_DICTATED)
                             ctx.prefs().edit().putBoolean(KeySettings.PREF_HAS_DICTATED, false).apply()
                             val listener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
                                 if (key == KeySettings.PREF_HAS_DICTATED && prefs.getBoolean(KeySettings.PREF_HAS_DICTATED, false)) {
@@ -626,6 +667,7 @@ fun WelcomeWizard(
                             ctx.prefs().registerOnSharedPreferenceChangeListener(listener)
                             onDispose {
                                 ctx.prefs().unregisterOnSharedPreferenceChangeListener(listener)
+                                if (dictatedBefore) ctx.prefs().edit().putBoolean(KeySettings.PREF_HAS_DICTATED, true).apply()
                             }
                         } else {
                             onDispose {}
@@ -637,6 +679,7 @@ fun WelcomeWizard(
                         if (granted) {
                             phase = TryPhase.C
                         } else {
+                            micDenied = true
                             // Answered instantly by the system once denied for good: the button would
                             // do nothing. App info is the only place left to allow it.
                             val activity = ctx.getActivity()
@@ -653,10 +696,18 @@ fun WelcomeWizard(
                     }
                     val focusRequester = remember { FocusRequester() }
 
-                    LaunchedEffect(step) {
-                        if (step == STEP_PRACTICE) {
+                    // The keyboard is up to type and to dictate. Asking for the microphone needs the
+                    // room instead: on a small screen it covered the button that does the asking.
+                    LaunchedEffect(phase) {
+                        if (phase == TryPhase.B) {
+                            focusManager.clearFocus()
+                            softKeyboard?.hide()
+                        } else {
                             delay(150)
-                            try { focusRequester.requestFocus() } catch (_: Exception) {}
+                            try {
+                                focusRequester.requestFocus()
+                                softKeyboard?.show()
+                            } catch (_: Exception) {}
                         }
                     }
 
@@ -697,7 +748,11 @@ fun WelcomeWizard(
                             stringResource(R.string.setup_try_phase_a_instruction)
                         )
                         TryPhase.B -> Pair(
-                            stringResource(R.string.setup_try_phase_b_title),
+                            // "Nice." only for something done: the timeout gets here without it.
+                            stringResource(
+                                if (practiceText.isBlank()) R.string.setup_try_phase_b_title_untyped
+                                else R.string.setup_try_phase_b_title
+                            ),
                             stringResource(R.string.setup_try_phase_b_instruction)
                         )
                         TryPhase.C -> Pair(
@@ -714,8 +769,11 @@ fun WelcomeWizard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(focusRequester),
-                        placeholder = { Text(stringResource(R.string.setup_try_hint)) },
-                        minLines = 3,
+                        placeholder = {
+                            Text(stringResource(if (phase == TryPhase.C) R.string.setup_try_hint else R.string.setup_try_type_hint))
+                        },
+                        // one line while the microphone is asked for, so that both buttons fit a small screen
+                        minLines = if (phase == TryPhase.B) 1 else 3,
                         shape = cardShape,
                         textStyle = MaterialTheme.typography.bodyLarge.merge(color = textColor),
                         // Brand colours, not the Material defaults, which resolve to the wallpaper accent.
@@ -783,6 +841,14 @@ fun WelcomeWizard(
                             active = true
                         ) {
                             micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                        }
+                        if (micDenied) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                stringResource(R.string.setup_mic_denied),
+                                style = MaterialTheme.typography.bodyMedium.merge(color = textColor),
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
 
@@ -852,7 +918,7 @@ fun WelcomeWizard(
                                 ActionRow(
                                     R.drawable.ic_vibevoice_mark,
                                     stringResource(
-                                        if (loading) R.string.vibevoice_polling_for_token
+                                        if (loading) R.string.vibevoice_opening_browser
                                         else R.string.setup_link_action
                                     ),
                                     enabled,
@@ -871,8 +937,6 @@ fun WelcomeWizard(
                             ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, true).apply()
                         }
                     }
-                    var showGuardDialog by rememberSaveable { mutableStateOf(false) }
-                    var guardDialogShown by rememberSaveable { mutableStateOf(false) }
 
                     StepHeader(
                         5,
@@ -931,13 +995,8 @@ fun WelcomeWizard(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    if (!guardDialogShown) {
-                                        guardDialogShown = true
-                                        showGuardDialog = true
-                                    } else {
-                                        ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, false).apply()
-                                        step = STEP_STYLE
-                                    }
+                                    ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, false).apply()
+                                    step = STEP_STYLE
                                 }
                                 .padding(vertical = 8.dp),
                             contentAlignment = Alignment.Center
@@ -948,55 +1007,6 @@ fun WelcomeWizard(
                                 textAlign = TextAlign.Center
                             )
                         }
-                    }
-
-                    if (showGuardDialog) {
-                        AlertDialog(
-                            // Back or a tap outside is not "skip": it returns to the step, and the
-                            // buttons stay the only way to decide.
-                            onDismissRequest = { showGuardDialog = false },
-                            text = {
-                                Text(
-                                    stringResource(R.string.setup_overlay_guard_message),
-                                    style = MaterialTheme.typography.bodyLarge.merge(color = textColor)
-                                )
-                            },
-                            confirmButton = {
-                                Text(
-                                    stringResource(R.string.setup_overlay_guard_turn_on),
-                                    modifier = Modifier
-                                        .clickable {
-                                            showGuardDialog = false
-                                            val intent = Intent(
-                                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                android.net.Uri.parse("package:" + ctx.packageName)
-                                            )
-                                            try {
-                                                launcher.launch(intent)
-                                            } catch (_: android.content.ActivityNotFoundException) {
-                                            }
-                                        }
-                                        .padding(8.dp),
-                                    color = Brand.accent(dark),
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            },
-                            dismissButton = {
-                                Text(
-                                    stringResource(R.string.setup_overlay_guard_keep_off),
-                                    modifier = Modifier
-                                        .clickable {
-                                            showGuardDialog = false
-                                            ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, false).apply()
-                                            step = STEP_STYLE
-                                        }
-                                        .padding(8.dp),
-                                    color = Brand.textDim(dark)
-                                )
-                            },
-                            containerColor = stepBackgroundColor,
-                            shape = cardShape
-                        )
                     }
                 } else if (step == STEP_STYLE) {
                     StyleStep(
@@ -1337,18 +1347,21 @@ fun WizardHero(
     // Drawn through renderMark for the reason it exists: a vector's bounds are not its ink. The
     // launcher foreground carries the adaptive-icon safe area, so laying it out at 160dp puts a
     // mark of about a hundred on screen, off centre by whatever the artwork is off centre by.
-    val logo = remember(logoRes) {
-        val px = (ctx.resources.displayMetrics.density * HERO_LOGO_DP).toInt()
+    // Smaller on the closing screen, which has more to say and has to fit its button on a small screen.
+    val logoDp = if (closing) HERO_LOGO_CLOSING_DP else HERO_LOGO_DP
+    val logo = remember(logoRes, logoDp) {
+        val px = (ctx.resources.displayMetrics.density * logoDp).toInt()
         ContextCompat.getDrawable(ctx, logoRes)
             ?.let { VoiceGlow.renderMark(it, px) }
             ?.asImageBitmap()
     }
+    val micAllowed = rememberMicAllowed()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (logo != null)
-            Image(BitmapPainter(logo), null, Modifier.size(HERO_LOGO_DP.dp))
+            Image(BitmapPainter(logo), null, Modifier.size(logoDp.dp))
         else
-            Image(painterResource(logoRes), null, Modifier.size(HERO_LOGO_DP.dp))
-        Spacer(Modifier.height(24.dp))
+            Image(painterResource(logoRes), null, Modifier.size(logoDp.dp))
+        Spacer(Modifier.height(if (closing) 16.dp else 24.dp))
         // One Text, not three.
         //
         // On the site this is a single h1 with `tw-uppercase` on the element and `tw-font-thin` on
@@ -1419,7 +1432,33 @@ fun WizardHero(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        Spacer(Modifier.height(28.dp))
+        if (closing) {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                stringResource(R.string.setup_done_how),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (!micAllowed) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.setup_done_mic_off),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { askForMic(ctx) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(
+                        stringResource(R.string.setup_mic_grant),
+                        color = Brand.accent(MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(if (closing) 20.dp else 28.dp))
         // A button, filled in the brand's violet. It used to be the label alone with a click handler
         // -- type floating under the headline that nobody could tell was the way forward.
         val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -1491,6 +1530,7 @@ private fun HeroWaves(dark: Boolean) {
 
 /** Big enough to be the page's subject rather than an icon above a heading. */
 private const val HERO_LOGO_DP = 140
+private const val HERO_LOGO_CLOSING_DP = 96
 
 /**
  * One size for all three headline lines, and a leading tighter than the size.
