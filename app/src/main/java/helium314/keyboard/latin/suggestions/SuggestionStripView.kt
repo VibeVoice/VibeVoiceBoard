@@ -529,7 +529,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         setToolbarButtonsActivatedStateOnPrefChange(toolbar, key)
         if (key == Settings.PREF_ALWAYS_INCOGNITO_MODE)
             GlobalScope.launch { delay(10); withContext(Dispatchers.Main) { updateKeys() } }
-        if (key == Settings.PREF_VOICE_KEY_PULSE)
+        if (key == Settings.PREF_VOICE_KEY_PULSE || key == Settings.PREF_HAS_DICTATED)
             post { updateVoiceKey() }
     }
 
@@ -882,7 +882,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             // not to its background.
             button.background = voiceActiveGlow
         } else {
-            button.setImageDrawable(KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.VOICE.name, context))
+            val icon = KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.VOICE.name, context)
+            val dictated = context.prefs().getBoolean(Settings.PREF_HAS_DICTATED, Defaults.PREF_HAS_DICTATED)
+            button.setImageDrawable(if (dictated || icon == null) icon else MicBadgeDrawable.of(resources, icon))
             // No "pinned" highlight to preserve any more: the key is not in the toolbar and not in
             // the pinned row, it is the anchor's only child, so the plain background is always the
             // right one.
