@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -93,6 +92,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.res.painterResource
@@ -620,6 +621,9 @@ fun WelcomeWizard(
                     var phase by rememberSaveable { mutableStateOf(TryPhase.A) }
                     var practiceText by rememberSaveable { mutableStateOf("") }
                     var hasDictated by rememberSaveable { mutableStateOf(false) }
+                    var micDenied by rememberSaveable { mutableStateOf(false) }
+                    val focusManager = LocalFocusManager.current
+                    val softKeyboard = LocalSoftwareKeyboardController.current
                     var micGranted by rememberSaveable {
                         mutableStateOf(ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO)
                                 == PackageManager.PERMISSION_GRANTED)
@@ -661,6 +665,7 @@ fun WelcomeWizard(
                         if (granted) {
                             phase = TryPhase.C
                         } else {
+                            micDenied = true
                             // Answered instantly by the system once denied for good: the button would
                             // do nothing. App info is the only place left to allow it.
                             val activity = ctx.getActivity()
@@ -677,10 +682,18 @@ fun WelcomeWizard(
                     }
                     val focusRequester = remember { FocusRequester() }
 
-                    LaunchedEffect(step) {
-                        if (step == STEP_PRACTICE) {
+                    // The keyboard is up to type and to dictate. Asking for the microphone needs the
+                    // room instead: on a small screen it covered the button that does the asking.
+                    LaunchedEffect(phase) {
+                        if (phase == TryPhase.B) {
+                            focusManager.clearFocus()
+                            softKeyboard?.hide()
+                        } else {
                             delay(150)
-                            try { focusRequester.requestFocus() } catch (_: Exception) {}
+                            try {
+                                focusRequester.requestFocus()
+                                softKeyboard?.show()
+                            } catch (_: Exception) {}
                         }
                     }
 
@@ -721,7 +734,11 @@ fun WelcomeWizard(
                             stringResource(R.string.setup_try_phase_a_instruction)
                         )
                         TryPhase.B -> Pair(
-                            stringResource(R.string.setup_try_phase_b_title),
+                            // "Nice." only for something done: the timeout gets here without it.
+                            stringResource(
+                                if (practiceText.isBlank()) R.string.setup_try_phase_b_title_untyped
+                                else R.string.setup_try_phase_b_title
+                            ),
                             stringResource(R.string.setup_try_phase_b_instruction)
                         )
                         TryPhase.C -> Pair(
@@ -738,7 +755,9 @@ fun WelcomeWizard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(focusRequester),
-                        placeholder = { Text(stringResource(R.string.setup_try_hint)) },
+                        placeholder = {
+                            Text(stringResource(if (phase == TryPhase.C) R.string.setup_try_hint else R.string.setup_try_type_hint))
+                        },
                         minLines = 3,
                         shape = cardShape,
                         textStyle = MaterialTheme.typography.bodyLarge.merge(color = textColor),
@@ -807,6 +826,14 @@ fun WelcomeWizard(
                             active = true
                         ) {
                             micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                        }
+                        if (micDenied) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                stringResource(R.string.setup_mic_denied),
+                                style = MaterialTheme.typography.bodyMedium.merge(color = textColor),
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
 
@@ -895,8 +922,6 @@ fun WelcomeWizard(
                             ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, true).apply()
                         }
                     }
-                    var showGuardDialog by rememberSaveable { mutableStateOf(false) }
-                    var guardDialogShown by rememberSaveable { mutableStateOf(false) }
 
                     StepHeader(
                         5,
@@ -955,13 +980,8 @@ fun WelcomeWizard(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    if (!guardDialogShown) {
-                                        guardDialogShown = true
-                                        showGuardDialog = true
-                                    } else {
-                                        ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, false).apply()
-                                        step = STEP_STYLE
-                                    }
+                                    ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, false).apply()
+                                    step = STEP_STYLE
                                 }
                                 .padding(vertical = 8.dp),
                             contentAlignment = Alignment.Center
@@ -972,55 +992,6 @@ fun WelcomeWizard(
                                 textAlign = TextAlign.Center
                             )
                         }
-                    }
-
-                    if (showGuardDialog) {
-                        AlertDialog(
-                            // Back or a tap outside is not "skip": it returns to the step, and the
-                            // buttons stay the only way to decide.
-                            onDismissRequest = { showGuardDialog = false },
-                            text = {
-                                Text(
-                                    stringResource(R.string.setup_overlay_guard_message),
-                                    style = MaterialTheme.typography.bodyLarge.merge(color = textColor)
-                                )
-                            },
-                            confirmButton = {
-                                Text(
-                                    stringResource(R.string.setup_overlay_guard_turn_on),
-                                    modifier = Modifier
-                                        .clickable {
-                                            showGuardDialog = false
-                                            val intent = Intent(
-                                                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                                android.net.Uri.parse("package:" + ctx.packageName)
-                                            )
-                                            try {
-                                                launcher.launch(intent)
-                                            } catch (_: android.content.ActivityNotFoundException) {
-                                            }
-                                        }
-                                        .padding(8.dp),
-                                    color = Brand.accent(dark),
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            },
-                            dismissButton = {
-                                Text(
-                                    stringResource(R.string.setup_overlay_guard_keep_off),
-                                    modifier = Modifier
-                                        .clickable {
-                                            showGuardDialog = false
-                                            ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, false).apply()
-                                            step = STEP_STYLE
-                                        }
-                                        .padding(8.dp),
-                                    color = Brand.textDim(dark)
-                                )
-                            },
-                            containerColor = stepBackgroundColor,
-                            shape = cardShape
-                        )
                     }
                 } else if (step == STEP_STYLE) {
                     StyleStep(

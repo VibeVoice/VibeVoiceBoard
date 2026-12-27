@@ -141,9 +141,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_floating_mark_instruction">Das Diktat läuft weiter, wenn die Tastatur zugeht. Die Marke pulsiert mit deiner Stimme, und zum Beenden ziehst du sie auf das X.</string>
     <string name="setup_overlay_enable">Aktivieren</string>
     <string name="setup_overlay_not_now">Jetzt nicht</string>
-    <string name="setup_overlay_guard_message">Ohne dies endet das Diktat, sobald die Tastatur schließt.</string>
-    <string name="setup_overlay_guard_keep_off">Auslassen</string>
-    <string name="setup_overlay_guard_turn_on">Aktivieren</string>
     <string name="setup_language_title">Deine Sprache</string>
     <string name="setup_language_instruction">Wähle die Sprache, in der du tippst. Du kannst sie später in den Einstellungen ändern.</string>
     <string name="setup_prev_question">Kommst du von einer anderen Tastatur?</string>
@@ -211,4 +208,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="switcher_entry_summary">Stil und Sprachen übernehmen</string>
     <string name="switcher_settings_title">Von einer anderen Tastatur wechseln?</string>
     <string name="switcher_settings_summary">Layout anpassen und Sprachen einrichten</string>
+    <string name="setup_try_phase_b_title_untyped">Jetzt probier deine Stimme aus.</string>
+    <string name="setup_try_type_hint">Hier tippen…</string>
+    <string name="setup_mic_denied">Ohne Mikrofon keine Spracheingabe. Tippen geht weiterhin. Du kannst es später erlauben.</string>
 </resources>

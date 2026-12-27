@@ -815,9 +815,6 @@ language, hence "No language". -->
     <string name="setup_floating_mark_instruction">Dictation keeps going after the keyboard closes. The mark pulses with your voice, and you drag it onto the X to stop.</string>
     <string name="setup_overlay_enable">Enable</string>
     <string name="setup_overlay_not_now">Not now</string>
-    <string name="setup_overlay_guard_message">Without this, dictation stops when the keyboard closes.</string>
-    <string name="setup_overlay_guard_keep_off">Keep it off</string>
-    <string name="setup_overlay_guard_turn_on">Turn it on</string>
 
     <!-- Language step: one step for the previous keyboard and the typing languages. -->
     <string name="setup_language_title">Your language</string>
@@ -1541,4 +1538,7 @@ New dictionary:
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
+    <string name="setup_try_phase_b_title_untyped">Now try your voice.</string>
+    <string name="setup_try_type_hint">Type here…</string>
+    <string name="setup_mic_denied">No microphone, no voice typing. Typing still works. You can allow it later.</string>
 </resources>
