@@ -37,19 +37,18 @@ class SetupStateTest {
         assertEquals(0, SetupState.resumeStep(0, imeEnabled = false, imeCurrent = false))
     }
 
-    @Test fun preFlagUserSwitchedToAnotherKeyboardIsNotMarkedStarted() {
-        assertFalse(SetupState.shouldMarkStarted(imeEnabled = true, started = false, finished = false, pastEnableStep = false))
+    @Test fun preFlagUserSwitchedToAnotherKeyboardAndReselectedIsNotMarkedStarted() {
+        assertFalse(SetupState.shouldMarkStarted(imeEnabled = true, started = false, finished = false))
         assertFalse(show(enabled = true, current = true, started = false, finished = false))
     }
 
     @Test fun finishedUserIsNeverMarkedStartedAgain() {
-        assertFalse(SetupState.shouldMarkStarted(imeEnabled = true, started = false, finished = true, pastEnableStep = false))
-        assertFalse(SetupState.shouldMarkStarted(imeEnabled = false, started = true, finished = true, pastEnableStep = true))
+        assertFalse(SetupState.shouldMarkStarted(imeEnabled = true, started = false, finished = true))
+        assertFalse(SetupState.shouldMarkStarted(imeEnabled = false, started = true, finished = true))
     }
 
     @Test fun freshInstallIsMarkedStartedAndResumes() {
-        assertTrue(SetupState.shouldMarkStarted(imeEnabled = false, started = false, finished = false, pastEnableStep = false))
-        assertTrue(SetupState.shouldMarkStarted(imeEnabled = true, started = false, finished = false, pastEnableStep = true))
-        assertTrue(SetupState.shouldMarkStarted(imeEnabled = true, started = true, finished = false, pastEnableStep = false))
+        assertTrue(SetupState.shouldMarkStarted(imeEnabled = false, started = false, finished = false))
+        assertTrue(SetupState.shouldMarkStarted(imeEnabled = true, started = true, finished = false))
     }
 }

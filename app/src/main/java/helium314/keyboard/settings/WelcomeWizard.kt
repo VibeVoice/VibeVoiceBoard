@@ -194,7 +194,7 @@ fun WelcomeWizard(
         val prefs = ctx.prefs()
         val started = prefs.getBoolean(KeySettings.PREF_SETUP_STARTED, Defaults.PREF_SETUP_STARTED)
         val finished = prefs.getBoolean(KeySettings.PREF_SETUP_FINISHED, Defaults.PREF_SETUP_FINISHED)
-        if (!SetupState.shouldMarkStarted(initialImeEnabled, started, finished, pastEnableStep = step > STEP_TURN_ON)) {
+        if (!SetupState.shouldMarkStarted(initialImeEnabled, started, finished)) {
             return@LaunchedEffect
         }
         prefs.edit()
