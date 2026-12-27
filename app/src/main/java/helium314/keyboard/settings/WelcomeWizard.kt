@@ -181,8 +181,9 @@ fun WelcomeWizard(
     // Answers that outlive their step. The previous-keyboard answer from the language step
     // pre-selects the style on the last one; the style, once chosen or pre-selected, is remembered
     // so that stepping back and forth does not apply it again.
+    // Null until the question is answered: it has no preselected answer.
     var previousName by rememberSaveable {
-        mutableStateOf(ctx.prefs().getString(KeySettings.PREF_SETUP_PREVIOUS_KEYBOARD, null) ?: PreviousKeyboard.DEFAULT.name)
+        mutableStateOf(ctx.prefs().getString(KeySettings.PREF_SETUP_PREVIOUS_KEYBOARD, null))
     }
     var mainTag by rememberSaveable { mutableStateOf<String?>(null) }
     var secondTag by rememberSaveable { mutableStateOf<String?>(null) }
@@ -909,7 +910,7 @@ fun WelcomeWizard(
                                 ActionRow(
                                     R.drawable.ic_vibevoice_mark,
                                     stringResource(
-                                        if (loading) R.string.vibevoice_polling_for_token
+                                        if (loading) R.string.vibevoice_opening_browser
                                         else R.string.setup_link_action
                                     ),
                                     enabled,

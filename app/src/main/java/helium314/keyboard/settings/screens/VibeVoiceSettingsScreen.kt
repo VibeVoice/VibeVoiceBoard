@@ -552,10 +552,12 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 20.dp))
 
+            CollapsibleSection(title = stringResource(R.string.vibevoice_advanced_appearance)) {
+
             CollapsibleSection(
                 title = stringResource(R.string.vibevoice_glow_title),
                 subtitle = stringResource(R.string.vibevoice_glow_desc),
-                initiallyOpen = true
+                initiallyOpen = false
             ) {
                 SliderPreference(
                     name = stringResource(R.string.vibevoice_glow_size),
@@ -578,7 +580,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
             CollapsibleSection(
                 title = stringResource(R.string.vibevoice_overlay_tuning_title),
                 subtitle = stringResource(R.string.vibevoice_overlay_tuning_desc),
-                initiallyOpen = true
+                initiallyOpen = false
             ) {
                 // Read once per session in VoiceOverlay.show, like the wave tuning: a change takes
                 // effect the next time the mark appears.
@@ -645,7 +647,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
             CollapsibleSection(
                 title = stringResource(R.string.vibevoice_waves_title),
                 subtitle = stringResource(R.string.vibevoice_waves_desc),
-                initiallyOpen = true
+                initiallyOpen = false
             ) {
             // VoiceWaveView reads these once per dictation session, in start(), so a change takes
             // effect at the next session rather than under a moving slider -- reading them per frame
@@ -728,6 +730,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                 range = 0f..4f,
                 description = { String.format(Locale.US, "%.2fx", it) }
             ) { }
+            }
             }
             }
         }
