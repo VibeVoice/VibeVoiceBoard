@@ -765,7 +765,8 @@ fun WelcomeWizard(
                         placeholder = {
                             Text(stringResource(if (phase == TryPhase.C) R.string.setup_try_hint else R.string.setup_try_type_hint))
                         },
-                        minLines = 3,
+                        // one line while the microphone is asked for, so that both buttons fit a small screen
+                        minLines = if (phase == TryPhase.B) 1 else 3,
                         shape = cardShape,
                         textStyle = MaterialTheme.typography.bodyLarge.merge(color = textColor),
                         // Brand colours, not the Material defaults, which resolve to the wallpaper accent.
