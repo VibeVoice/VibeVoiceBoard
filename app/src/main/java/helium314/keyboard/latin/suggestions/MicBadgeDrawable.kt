@@ -66,6 +66,7 @@ class MicBadgeDrawable private constructor(res: Resources, bitmap: Bitmap) : Bit
             val margin = minOf(left, right)
             val cut = Bitmap.createBitmap(bitmap, left - margin, 0, bitmap.width - left - right + 2 * margin, bitmap.height)
             cut.density = bitmap.density
+            if (cut !== bitmap) bitmap.recycle()
             return cut
         }
     }

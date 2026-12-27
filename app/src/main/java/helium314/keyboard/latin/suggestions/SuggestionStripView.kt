@@ -769,6 +769,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private var voiceActiveMark: android.graphics.Bitmap? = null
     private var voiceActiveGlow: Drawable? = null
     private var voiceActiveKey: String? = null
+    private var badgedVoiceIcon: Drawable? = null
+    private var badgedVoiceIconKey: Int = 0
 
     private var voicePulseRunnable: Runnable? = null
     private var voicePulseTimeoutRunnable: Runnable? = null
@@ -884,7 +886,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         } else {
             val icon = KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.VOICE.name, context)
             val dictated = context.prefs().getBoolean(Settings.PREF_HAS_DICTATED, Defaults.PREF_HAS_DICTATED)
-            button.setImageDrawable(if (dictated || icon == null) icon else MicBadgeDrawable.of(resources, icon))
+            val drawable = if (dictated || icon == null) {
+                icon
+            } else {
+                val key = 31 * (icon.constantState?.hashCode() ?: 0) + resources.displayMetrics.densityDpi
+                if (key != badgedVoiceIconKey || badgedVoiceIcon == null) {
+                    badgedVoiceIcon = MicBadgeDrawable.of(resources, icon)
+                    badgedVoiceIconKey = key
+                }
+                badgedVoiceIcon?.constantState?.newDrawable(resources)?.mutate() ?: badgedVoiceIcon
+            }
+            button.setImageDrawable(drawable)
             // No "pinned" highlight to preserve any more: the key is not in the toolbar and not in
             // the pinned row, it is the anchor's only child, so the plain background is always the
             // right one.
