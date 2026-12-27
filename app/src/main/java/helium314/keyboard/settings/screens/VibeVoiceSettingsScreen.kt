@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -240,7 +241,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
     ) {
         // SearchScreen only attaches verticalScroll to its settings-list path; a screen that
         // supplies its own content gets a plain Column, so anything past the fold was unreachable.
-        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp)) {
             Text(
                 stringResource(R.string.vibevoice_how_to_dictate),
                 style = MaterialTheme.typography.titleMedium
