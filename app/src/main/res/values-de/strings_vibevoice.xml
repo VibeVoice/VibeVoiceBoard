@@ -213,4 +213,11 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="vibevoice_listening_timer">Höre zu, tippen zum Stoppen %s</string>
     <string name="vibevoice_mic_continue">Weiter</string>
     <string name="vibevoice_mic_on">Mikrofon an. Tippe auf das V, um zu beginnen.</string>
+    <string name="setup_step1_android_warning">Android warnt, dass eine Tastatur mitlesen kann, was du tippst. Diese Warnung kommt bei jeder Tastatur.</string>
+    <string name="setup_done_how">In jeder App: Leertaste lange drücken, sprechen, dann zum Stoppen tippen.</string>
+    <string name="setup_done_mic_off">Die Spracheingabe ist noch aus.</string>
+    <string name="vibevoice_how_to_dictate">So diktierst du: Leertaste lange drücken oder auf das V tippen. Zum Stoppen noch einmal tippen.</string>
+    <string name="vibevoice_mic_status_on">Mikrofon: erlaubt</string>
+    <string name="vibevoice_mic_status_off">Mikrofon: nicht erlaubt</string>
+    <string name="vibevoice_run_setup_again">Einrichtung erneut ausführen</string>
 </resources>

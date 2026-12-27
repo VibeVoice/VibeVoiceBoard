@@ -1543,4 +1543,11 @@ New dictionary:
     <string name="vibevoice_listening_timer">Listening, tap to stop %s</string>
     <string name="vibevoice_mic_continue">Continue</string>
     <string name="vibevoice_mic_on">Microphone on. Tap the V to start.</string>
+    <string name="setup_step1_android_warning">Android will warn that a keyboard can read what you type. It shows this for every keyboard.</string>
+    <string name="setup_done_how">In any app: long-press the space bar, speak, then tap to stop.</string>
+    <string name="setup_done_mic_off">Voice typing is still off.</string>
+    <string name="vibevoice_how_to_dictate">How to dictate: long-press the space bar, or tap the V. Tap again to stop.</string>
+    <string name="vibevoice_mic_status_on">Microphone: allowed</string>
+    <string name="vibevoice_mic_status_off">Microphone: not allowed</string>
+    <string name="vibevoice_run_setup_again">Run setup again</string>
 </resources>

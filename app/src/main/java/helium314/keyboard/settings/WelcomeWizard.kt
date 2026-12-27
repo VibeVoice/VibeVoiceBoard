@@ -60,6 +60,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.LocalContentColor
@@ -505,7 +506,12 @@ fun WelcomeWizard(
                         stringResource(R.string.setup_step1_turn_on),
                         stringResource(R.string.setup_step1_turn_on_instruction, appName)
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.setup_step1_android_warning),
+                        style = MaterialTheme.typography.bodyMedium.merge(color = Brand.textDim(dark)),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(12.dp))
                     Column(
                         Modifier
                             .fillMaxWidth()
@@ -1338,6 +1344,7 @@ fun WizardHero(
             ?.let { VoiceGlow.renderMark(it, px) }
             ?.asImageBitmap()
     }
+    val micAllowed = rememberMicAllowed()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (logo != null)
             Image(BitmapPainter(logo), null, Modifier.size(HERO_LOGO_DP.dp))
@@ -1413,6 +1420,32 @@ fun WizardHero(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        if (closing) {
+            Spacer(Modifier.height(24.dp))
+            Text(
+                stringResource(R.string.setup_done_how),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (!micAllowed) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.setup_done_mic_off),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { askForMic(ctx) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(
+                        stringResource(R.string.setup_mic_grant),
+                        color = Brand.accent(MaterialTheme.colorScheme.surface.luminance() < 0.5f)
+                    )
+                }
+            }
         }
         Spacer(Modifier.height(28.dp))
         // A button, filled in the brand's violet. It used to be the label alone with a click handler

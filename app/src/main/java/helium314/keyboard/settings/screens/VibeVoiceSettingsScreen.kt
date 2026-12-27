@@ -57,6 +57,10 @@ import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import androidx.compose.material3.HorizontalDivider
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.getActivity
+import helium314.keyboard.settings.SettingsActivity
+import helium314.keyboard.settings.askForMic
+import helium314.keyboard.settings.rememberMicAllowed
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.vibevoice.VibeVoiceClient
@@ -117,6 +121,7 @@ private fun CollapsibleSection(
 @Composable
 fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
     val context = LocalContext.current
+    val micAllowed = rememberMicAllowed()
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { VibeVoiceClient.vibeVoicePrefs(context) }
 
@@ -236,6 +241,32 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
         // SearchScreen only attaches verticalScroll to its settings-list path; a screen that
         // supplies its own content gets a plain Column, so anything past the fold was unreachable.
         Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Text(
+                stringResource(R.string.vibevoice_how_to_dictate),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(
+                stringResource(if (micAllowed) R.string.vibevoice_mic_status_on else R.string.vibevoice_mic_status_off),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (micAllowed) Color.Unspecified else MaterialTheme.colorScheme.error
+            )
+            if (!micAllowed) {
+                Button(onClick = { askForMic(context) }) {
+                    Text(stringResource(R.string.setup_mic_grant))
+                }
+            }
+            Text(
+                stringResource(R.string.vibevoice_run_setup_again),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { (context.getActivity() as? SettingsActivity)?.openSetupWizard() }
+                    .padding(vertical = 14.dp)
+            )
+            HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp))
+
             Text(
                 stringResource(R.string.vibevoice_account_linking_description),
                 style = MaterialTheme.typography.bodyMedium
