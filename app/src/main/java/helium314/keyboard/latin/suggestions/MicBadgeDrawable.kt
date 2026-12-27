@@ -52,7 +52,21 @@ class MicBadgeDrawable private constructor(res: Resources, bitmap: Bitmap) : Bit
             canvas.drawArc(RectF(x - 4.25f * dp, y - 4.5f * dp, x + 4.25f * dp, y + 3.5f * dp), 0f, 180f, false, paint)
             canvas.drawLine(x, y + 3.5f * dp, x, y + 5.5f * dp, paint)
             canvas.drawLine(x - 2.5f * dp, y + 5.5f * dp, x + 2.5f * dp, y + 5.5f * dp, paint)
-            return MicBadgeDrawable(res, bitmap)
+            return MicBadgeDrawable(res, centred(bitmap))
+        }
+
+        /**
+         * Cuts the picture so that what is visible has the same margin left and right. The toolbar resets
+         * the voice key's padding on every state change, so a lopsided icon would sit off its place.
+         */
+        private fun centred(bitmap: Bitmap): Bitmap {
+            fun visible(x: Int) = (0 until bitmap.height).any { Color.alpha(bitmap.getPixel(x, it)) > 40 }
+            val left = (0 until bitmap.width).firstOrNull(::visible) ?: return bitmap
+            val right = bitmap.width - 1 - ((bitmap.width - 1) downTo 0).first(::visible)
+            val margin = minOf(left, right)
+            val cut = Bitmap.createBitmap(bitmap, left - margin, 0, bitmap.width - left - right + 2 * margin, bitmap.height)
+            cut.density = bitmap.density
+            return cut
         }
     }
 }
