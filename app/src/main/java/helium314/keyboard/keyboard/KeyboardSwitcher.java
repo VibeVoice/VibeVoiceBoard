@@ -419,7 +419,7 @@ public final class KeyboardSwitcher {
     public boolean showVoiceBanner(final CharSequence text) {
         if (mVoiceBannerView == null || mLatinIME == null || !mLatinIME.isInputViewShown()) return false;
         final CharSequence shown = mVoiceBannerView.getText();
-        mVoiceBannerView.setText(mVoiceBannerView.getVisibility() == View.VISIBLE && !shown.toString().contains(text)
+        mVoiceBannerView.setText(mVoiceBannerView.getVisibility() != View.GONE && !shown.toString().contains(text)
                 ? shown + "\n" + text : text);
         mVoiceBannerView.setVisibility(View.VISIBLE);
         placeVoiceBanner();
