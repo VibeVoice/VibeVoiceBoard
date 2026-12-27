@@ -421,10 +421,32 @@ public final class KeyboardSwitcher {
         final CharSequence shown = mVoiceBannerView.getText();
         mVoiceBannerView.setText(mVoiceBannerView.getVisibility() == View.VISIBLE && !shown.toString().contains(text)
                 ? shown + "\n" + text : text);
+        placeVoiceBanner();
         mVoiceBannerView.setVisibility(View.VISIBLE);
         mVoiceBannerView.removeCallbacks(mHideVoiceBanner);
         mVoiceBannerView.postDelayed(mHideVoiceBanner, VOICE_BANNER_MILLIS);
         return true;
+    }
+
+    /**
+     * Centres the banner over the keys. The input view is as tall as the whole window, so centring it
+     * in there would put it over the app instead, where it would not take the dismissing tap either.
+     */
+    private void placeVoiceBanner() {
+        if (mKeyboardViewWrapper == null || mKeyboardViewWrapper.getHeight() == 0) return;
+        final int[] keys = new int[2];
+        final int[] root = new int[2];
+        mKeyboardViewWrapper.getLocationInWindow(keys);
+        mCurrentInputView.getLocationInWindow(root);
+        final FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) mVoiceBannerView.getLayoutParams();
+        mVoiceBannerView.measure(
+                View.MeasureSpec.makeMeasureSpec(mKeyboardViewWrapper.getWidth() - params.leftMargin - params.rightMargin,
+                        View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        params.topMargin = keys[1] - root[1]
+                + Math.max(0, (mKeyboardViewWrapper.getHeight() - mVoiceBannerView.getMeasuredHeight()) / 2);
+        mVoiceBannerView.setLayoutParams(params);
     }
 
     private static final long VOICE_BANNER_MILLIS = 6000;
