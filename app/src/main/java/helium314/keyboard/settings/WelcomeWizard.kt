@@ -189,8 +189,15 @@ fun WelcomeWizard(
     var secondTag by rememberSaveable { mutableStateOf<String?>(null) }
     var stylePresetName by rememberSaveable { mutableStateOf(ctx.prefs().getString(KeySettings.PREF_SETUP_STYLE, null)) }
 
+    val initialImeEnabled = remember { UncachedInputMethodManagerUtils.isThisImeEnabled(ctx, imm) }
     LaunchedEffect(step, previousName, stylePresetName) {
-        ctx.prefs().edit()
+        val prefs = ctx.prefs()
+        val started = prefs.getBoolean(KeySettings.PREF_SETUP_STARTED, Defaults.PREF_SETUP_STARTED)
+        val finished = prefs.getBoolean(KeySettings.PREF_SETUP_FINISHED, Defaults.PREF_SETUP_FINISHED)
+        if (!SetupState.shouldMarkStarted(initialImeEnabled, started, finished, pastEnableStep = step > STEP_TURN_ON)) {
+            return@LaunchedEffect
+        }
+        prefs.edit()
             .putBoolean(KeySettings.PREF_SETUP_STARTED, true)
             .putInt(KeySettings.PREF_SETUP_STEP, step)
             .putString(KeySettings.PREF_SETUP_PREVIOUS_KEYBOARD, previousName)

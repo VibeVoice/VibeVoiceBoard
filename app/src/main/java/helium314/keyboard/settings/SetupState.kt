@@ -21,6 +21,22 @@ object SetupState {
         return started && !finished && !deepLink
     }
 
+    /**
+     * Whether opening the wizard should persist started/step state so an unfinished wizard resumes.
+     *
+     * A pre-flag user who already enabled the keyboard and only opened Settings while another
+     * keyboard was selected must not be marked mid-setup, or switching back traps them in the wizard.
+     */
+    fun shouldMarkStarted(
+        imeEnabled: Boolean,
+        started: Boolean,
+        finished: Boolean,
+        pastEnableStep: Boolean
+    ): Boolean {
+        if (finished) return false
+        return started || !imeEnabled || pastEnableStep
+    }
+
     /** The stored step, but never past the first one while the keyboard is not in use. */
     fun resumeStep(stored: Int, imeEnabled: Boolean, imeCurrent: Boolean): Int =
         if (imeEnabled && imeCurrent) stored else minOf(stored, 1)
