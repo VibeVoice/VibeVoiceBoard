@@ -78,6 +78,7 @@ public final class KeyboardSwitcher {
     private FrameLayout mStripContainer;
     private ClipboardHistoryView mClipboardHistoryView;
     private TextView mFakeToastView;
+    private TextView mVoiceBannerView;
     private ImageView mBackgroundGatheringIndicator;
     private LatinIME mLatinIME;
     private RichInputMethodManager mRichImm;
@@ -409,6 +410,32 @@ public final class KeyboardSwitcher {
         }
     }
 
+    /**
+     * Shows a dictation message inside the keyboard for a few seconds; a tap dismisses it. A message
+     * arriving while another is still up is added below it, so neither is lost.
+     *
+     * @return false if no keyboard is on screen to carry it
+     */
+    public boolean showVoiceBanner(final CharSequence text) {
+        if (mVoiceBannerView == null || mLatinIME == null || !mLatinIME.isInputViewShown()) return false;
+        final CharSequence shown = mVoiceBannerView.getText();
+        mVoiceBannerView.setText(mVoiceBannerView.getVisibility() == View.VISIBLE && !shown.toString().contains(text)
+                ? shown + "\n" + text : text);
+        mVoiceBannerView.setVisibility(View.VISIBLE);
+        mVoiceBannerView.removeCallbacks(mHideVoiceBanner);
+        mVoiceBannerView.postDelayed(mHideVoiceBanner, VOICE_BANNER_MILLIS);
+        return true;
+    }
+
+    private static final long VOICE_BANNER_MILLIS = 6000;
+    private final Runnable mHideVoiceBanner = this::hideVoiceBanner;
+
+    private void hideVoiceBanner() {
+        if (mVoiceBannerView == null) return;
+        mVoiceBannerView.removeCallbacks(mHideVoiceBanner);
+        mVoiceBannerView.setVisibility(View.GONE);
+    }
+
     private static int getSecondaryStripVisibility() {
         return Settings.getValues().isSecondaryStripVisible()? View.VISIBLE : View.GONE;
     }
@@ -581,6 +608,8 @@ public final class KeyboardSwitcher {
         mEmojiPalettesView = mCurrentInputView.findViewById(R.id.emoji_palettes_view);
         mClipboardHistoryView = mCurrentInputView.findViewById(R.id.clipboard_history_view);
         mFakeToastView = mCurrentInputView.findViewById(R.id.fakeToast);
+        mVoiceBannerView = mCurrentInputView.findViewById(R.id.voice_banner);
+        mVoiceBannerView.setOnClickListener(v -> hideVoiceBanner());
 
         mKeyboardViewWrapper = mCurrentInputView.findViewById(R.id.keyboard_view_wrapper);
         mKeyboardViewWrapper.setKeyboardActionListener(mLatinIME.mKeyboardActionListener);
