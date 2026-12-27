@@ -1340,8 +1340,10 @@ fun WizardHero(
     // Drawn through renderMark for the reason it exists: a vector's bounds are not its ink. The
     // launcher foreground carries the adaptive-icon safe area, so laying it out at 160dp puts a
     // mark of about a hundred on screen, off centre by whatever the artwork is off centre by.
-    val logo = remember(logoRes) {
-        val px = (ctx.resources.displayMetrics.density * HERO_LOGO_DP).toInt()
+    // Smaller on the closing screen, which has more to say and has to fit its button on a small screen.
+    val logoDp = if (closing) HERO_LOGO_CLOSING_DP else HERO_LOGO_DP
+    val logo = remember(logoRes, logoDp) {
+        val px = (ctx.resources.displayMetrics.density * logoDp).toInt()
         ContextCompat.getDrawable(ctx, logoRes)
             ?.let { VoiceGlow.renderMark(it, px) }
             ?.asImageBitmap()
@@ -1349,10 +1351,10 @@ fun WizardHero(
     val micAllowed = rememberMicAllowed()
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (logo != null)
-            Image(BitmapPainter(logo), null, Modifier.size(HERO_LOGO_DP.dp))
+            Image(BitmapPainter(logo), null, Modifier.size(logoDp.dp))
         else
-            Image(painterResource(logoRes), null, Modifier.size(HERO_LOGO_DP.dp))
-        Spacer(Modifier.height(24.dp))
+            Image(painterResource(logoRes), null, Modifier.size(logoDp.dp))
+        Spacer(Modifier.height(if (closing) 16.dp else 24.dp))
         // One Text, not three.
         //
         // On the site this is a single h1 with `tw-uppercase` on the element and `tw-font-thin` on
@@ -1424,7 +1426,7 @@ fun WizardHero(
             )
         }
         if (closing) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
             Text(
                 stringResource(R.string.setup_done_how),
                 style = MaterialTheme.typography.bodyLarge,
@@ -1449,7 +1451,7 @@ fun WizardHero(
                 }
             }
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(if (closing) 20.dp else 28.dp))
         // A button, filled in the brand's violet. It used to be the label alone with a click handler
         // -- type floating under the headline that nobody could tell was the way forward.
         val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -1521,6 +1523,7 @@ private fun HeroWaves(dark: Boolean) {
 
 /** Big enough to be the page's subject rather than an icon above a heading. */
 private const val HERO_LOGO_DP = 140
+private const val HERO_LOGO_CLOSING_DP = 96
 
 /**
  * One size for all three headline lines, and a leading tighter than the size.
