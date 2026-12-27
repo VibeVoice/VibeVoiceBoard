@@ -1,6 +1,7 @@
 package helium314.keyboard.latin.vibevoice
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -38,6 +39,8 @@ import helium314.keyboard.latin.utils.Theme
  * So it lives here as well -- and here it is the more important of the two, because this is the path
  * a user takes without having read anything.
  */
+// lint sees an old androidx.fragment among the dependencies; this is a ComponentActivity, which does not use it
+@SuppressLint("InvalidFragmentVersionForActivityResult")
 class PermissionActivity : ComponentActivity() {
     private val request = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
