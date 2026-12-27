@@ -894,6 +894,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             } else {
                 button.clearColorFilter()
                 colors.setColor(button, ColorType.TOOL_BAR_KEY)
+                // The tint is a state list laid on a drawable the already activated button handed no
+                // state to (it was not stateful then), so it would draw the lighter, inactive colour.
+                button.refreshDrawableState()
             }
             button.setPadding(0, 0, 0, 0)
             button.scaleType = ImageView.ScaleType.CENTER
