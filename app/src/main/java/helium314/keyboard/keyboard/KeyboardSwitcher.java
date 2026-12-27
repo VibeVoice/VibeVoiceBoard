@@ -421,8 +421,8 @@ public final class KeyboardSwitcher {
         final CharSequence shown = mVoiceBannerView.getText();
         mVoiceBannerView.setText(mVoiceBannerView.getVisibility() == View.VISIBLE && !shown.toString().contains(text)
                 ? shown + "\n" + text : text);
-        placeVoiceBanner();
         mVoiceBannerView.setVisibility(View.VISIBLE);
+        placeVoiceBanner();
         mVoiceBannerView.removeCallbacks(mHideVoiceBanner);
         mVoiceBannerView.postDelayed(mHideVoiceBanner, VOICE_BANNER_MILLIS);
         return true;
@@ -433,7 +433,14 @@ public final class KeyboardSwitcher {
      * in there would put it over the app instead, where it would not take the dismissing tap either.
      */
     private void placeVoiceBanner() {
-        if (mKeyboardViewWrapper == null || mKeyboardViewWrapper.getHeight() == 0) return;
+        if (mVoiceBannerView == null || mKeyboardViewWrapper == null) return;
+        if (mKeyboardViewWrapper.getHeight() == 0) {
+            mKeyboardViewWrapper.removeOnLayoutChangeListener(mVoiceBannerLayoutListener);
+            mKeyboardViewWrapper.addOnLayoutChangeListener(mVoiceBannerLayoutListener);
+            mVoiceBannerView.setVisibility(View.INVISIBLE);
+            return;
+        }
+        mKeyboardViewWrapper.removeOnLayoutChangeListener(mVoiceBannerLayoutListener);
         final int[] keys = new int[2];
         final int[] root = new int[2];
         mKeyboardViewWrapper.getLocationInWindow(keys);
@@ -447,12 +454,30 @@ public final class KeyboardSwitcher {
         params.topMargin = keys[1] - root[1]
                 + Math.max(0, (mKeyboardViewWrapper.getHeight() - mVoiceBannerView.getMeasuredHeight()) / 2);
         mVoiceBannerView.setLayoutParams(params);
+        if (mVoiceBannerView.getVisibility() == View.INVISIBLE) {
+            mVoiceBannerView.setVisibility(View.VISIBLE);
+        }
     }
+
+    private final View.OnLayoutChangeListener mVoiceBannerLayoutListener =
+            new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(final View v, final int left, final int top, final int right,
+                        final int bottom, final int oldLeft, final int oldTop, final int oldRight, final int oldBottom) {
+                    v.removeOnLayoutChangeListener(this);
+                    if (mVoiceBannerView != null && mVoiceBannerView.getVisibility() != View.GONE) {
+                        placeVoiceBanner();
+                    }
+                }
+            };
 
     private static final long VOICE_BANNER_MILLIS = 6000;
     private final Runnable mHideVoiceBanner = this::hideVoiceBanner;
 
     private void hideVoiceBanner() {
+        if (mKeyboardViewWrapper != null) {
+            mKeyboardViewWrapper.removeOnLayoutChangeListener(mVoiceBannerLayoutListener);
+        }
         if (mVoiceBannerView == null) return;
         mVoiceBannerView.removeCallbacks(mHideVoiceBanner);
         mVoiceBannerView.setVisibility(View.GONE);
@@ -589,6 +614,7 @@ public final class KeyboardSwitcher {
     }
 
     public void deallocateMemory() {
+        hideVoiceBanner();
         if (mKeyboardView != null) {
             mKeyboardView.cancelAllOngoingEvents();
             mKeyboardView.deallocateMemory();
@@ -630,6 +656,13 @@ public final class KeyboardSwitcher {
         mEmojiPalettesView = mCurrentInputView.findViewById(R.id.emoji_palettes_view);
         mClipboardHistoryView = mCurrentInputView.findViewById(R.id.clipboard_history_view);
         mFakeToastView = mCurrentInputView.findViewById(R.id.fakeToast);
+        if (mVoiceBannerView != null) {
+            mVoiceBannerView.removeCallbacks(mHideVoiceBanner);
+            mVoiceBannerView.setVisibility(View.GONE);
+        }
+        if (mKeyboardViewWrapper != null) {
+            mKeyboardViewWrapper.removeOnLayoutChangeListener(mVoiceBannerLayoutListener);
+        }
         mVoiceBannerView = mCurrentInputView.findViewById(R.id.voice_banner);
         mVoiceBannerView.setOnClickListener(v -> hideVoiceBanner());
 
