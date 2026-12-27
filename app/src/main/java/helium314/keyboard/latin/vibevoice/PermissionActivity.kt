@@ -14,6 +14,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -68,6 +71,8 @@ class PermissionActivity : ComponentActivity() {
                 // an invisible activity behind waiting for a result that will never come.
                 AlertDialog(
                     onDismissRequest = { finish() },
+                    // the translucent activity gives the dialog no margin of its own
+                    modifier = Modifier.padding(horizontal = 24.dp),
                     title = { Text(stringResource(R.string.vibevoice_mic_disclosure_title)) },
                     text = { Text(stringResource(R.string.setup_mic_disclosure)) },
                     confirmButton = {
