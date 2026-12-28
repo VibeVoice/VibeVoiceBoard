@@ -68,6 +68,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -111,7 +113,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import helium314.keyboard.latin.R
-import androidx.compose.ui.text.style.TextOverflow
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.KeyboardPreset
@@ -400,7 +401,7 @@ fun WelcomeWizard(
         previousImeCurrent = isImeCurrent
     }
 
-    @Composable fun StepHeader(current: Int, title: String, instruction: String) {
+    @Composable fun StepHeader(current: Int, title: String, instruction: String?, tag: String? = null) {
         StepNumbers(current)
         Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp)) {
             Text(
@@ -408,8 +409,20 @@ fun WelcomeWizard(
                 style = MaterialTheme.typography.titleLarge.merge(color = textColor),
                 fontWeight = FontWeight.SemiBold
             )
-            Spacer(Modifier.height(6.dp))
-            Text(instruction, style = MaterialTheme.typography.bodyLarge.merge(color = Brand.textDim(dark)))
+            if (tag != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    tag,
+                    style = MaterialTheme.typography.labelLarge.merge(color = Brand.accent(dark)),
+                    modifier = Modifier
+                        .border(1.dp, Brand.accent(dark), RoundedCornerShape(percent = 50))
+                        .padding(horizontal = 10.dp, vertical = 2.dp)
+                )
+            }
+            if (instruction != null) {
+                Spacer(Modifier.height(6.dp))
+                Text(instruction, style = MaterialTheme.typography.bodyLarge.merge(color = Brand.textDim(dark)))
+            }
         }
     }
 
@@ -433,12 +446,19 @@ fun WelcomeWizard(
             }
             scale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow))
         }
+        // The brand's own mark, white on a dark page and near-black on a light one.
+        val mark = remember(dark) {
+            val px = (ctx.resources.displayMetrics.density * LINKED_MARK_DP).toInt()
+            ContextCompat.getDrawable(ctx, if (dark) R.drawable.ic_launcher_foreground else R.drawable.ic_launcher_foreground_dark)
+                ?.let { VoiceGlow.renderMark(it, px) }
+                ?.asImageBitmap()
+        }
         Box(Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(R.drawable.ic_notification), null,
-                Modifier.size(96.dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value },
-                tint = Brand.accent(dark)
-            )
+            if (mark != null)
+                Image(
+                    BitmapPainter(mark), null,
+                    Modifier.size(LINKED_MARK_DP.dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+                )
         }
     }
 
@@ -632,7 +652,16 @@ fun WelcomeWizard(
                         }
                     )
                 } else if (step == STEP_PRACTICE) {
-                    var phase by rememberSaveable { mutableStateOf(TryPhase.A) }
+                    // Without the microphone there is nothing to lead up to: the step opens by asking for it.
+                    var phase by rememberSaveable {
+                        mutableStateOf(
+                            if (ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO)
+                                    == PackageManager.PERMISSION_GRANTED) TryPhase.A else TryPhase.B
+                        )
+                    }
+                    var micAsked by rememberSaveable { mutableStateOf(false) }
+                    var askedByTap by rememberSaveable { mutableStateOf(false) }
+                    var confirmSkip by rememberSaveable { mutableStateOf(false) }
                     var practiceText by rememberSaveable { mutableStateOf("") }
                     var hasDictated by rememberSaveable { mutableStateOf(false) }
                     var micDenied by rememberSaveable { mutableStateOf(false) }
@@ -683,7 +712,8 @@ fun WelcomeWizard(
                             // Answered instantly by the system once denied for good: the button would
                             // do nothing. App info is the only place left to allow it.
                             val activity = ctx.getActivity()
-                            if (activity != null && !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(
+                            // Only on a tap: nobody should land in App info just for reaching this step.
+                            if (askedByTap && activity != null && !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(
                                     activity, android.Manifest.permission.RECORD_AUDIO)) {
                                 android.widget.Toast.makeText(ctx, R.string.vibevoice_mic_blocked, android.widget.Toast.LENGTH_LONG).show()
                                 try {
@@ -692,6 +722,16 @@ fun WelcomeWizard(
                                 } catch (_: Exception) {
                                 }
                             }
+                        }
+                    }
+                    fun askForMicrophone(byTap: Boolean) {
+                        askedByTap = byTap
+                        micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                    }
+                    LaunchedEffect(Unit) {
+                        if (!micGranted && !micAsked) {
+                            micAsked = true
+                            askForMicrophone(byTap = false)
                         }
                     }
                     val focusRequester = remember { FocusRequester() }
@@ -748,12 +788,8 @@ fun WelcomeWizard(
                             stringResource(R.string.setup_try_phase_a_instruction)
                         )
                         TryPhase.B -> Pair(
-                            // "Nice." only for something done: the timeout gets here without it.
-                            stringResource(
-                                if (practiceText.isBlank()) R.string.setup_try_phase_b_title_untyped
-                                else R.string.setup_try_phase_b_title
-                            ),
-                            stringResource(R.string.setup_try_phase_b_instruction)
+                            stringResource(R.string.setup_try_mic_title),
+                            stringResource(R.string.setup_try_mic_instruction)
                         )
                         TryPhase.C -> Pair(
                             stringResource(R.string.setup_try_phase_c_title),
@@ -840,7 +876,7 @@ fun WelcomeWizard(
                             stringResource(R.string.setup_mic_grant),
                             active = true
                         ) {
-                            micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                            askForMicrophone(byTap = true)
                         }
                         if (micDenied) {
                             Spacer(Modifier.height(8.dp))
@@ -865,12 +901,44 @@ fun WelcomeWizard(
                     } else {
                         ActionRow(
                             R.drawable.ic_setup_select,
-                            stringResource(R.string.setup_try_skip),
+                            stringResource(if (micGranted) R.string.setup_try_skip_practice else R.string.setup_try_skip),
                             active = false
                         ) {
-                            ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false).apply()
-                            step = STEP_LINK
+                            if (micGranted) {
+                                ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false).apply()
+                                step = STEP_LINK
+                            } else {
+                                confirmSkip = true
+                            }
                         }
+                    }
+                    if (confirmSkip && !micGranted) {
+                        AlertDialog(
+                            onDismissRequest = { confirmSkip = false },
+                            // solid, so that nothing of the page shows through the question
+                            containerColor = if (dark) Color(0xFF1C1B1F) else Color.White,
+                            text = {
+                                Text(
+                                    stringResource(R.string.setup_skip_mic_message),
+                                    style = MaterialTheme.typography.bodyLarge.merge(color = textColor)
+                                )
+                            },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        confirmSkip = false
+                                        askForMicrophone(byTap = true)
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Brand.accent(dark), contentColor = Color.White)
+                                ) { Text(stringResource(R.string.setup_skip_mic_allow)) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = {
+                                    confirmSkip = false
+                                    step = STEP_LINK
+                                }) { Text(stringResource(R.string.setup_skip_mic_anyway), color = Brand.textDim(dark)) }
+                            }
+                        )
                     }
                 } else if (step == STEP_LINK) {
                     var linked by rememberSaveable { mutableStateOf(VibeVoiceClient.isLinked(ctx)) }
@@ -941,7 +1009,8 @@ fun WelcomeWizard(
                     StepHeader(
                         5,
                         stringResource(R.string.setup_floating_mark_title),
-                        stringResource(R.string.setup_floating_mark_instruction)
+                        stringResource(R.string.setup_floating_mark_instruction),
+                        tag = stringResource(R.string.setup_optional)
                     )
                     Spacer(Modifier.height(8.dp))
                     Row(
@@ -1010,11 +1079,11 @@ fun WelcomeWizard(
                     }
                 } else if (step == STEP_STYLE) {
                     StyleStep(
-                        header = {
+                        header = { compact ->
                             StepHeader(
                                 6,
                                 stringResource(R.string.setup_style_title),
-                                stringResource(R.string.setup_style_instruction)
+                                if (compact) null else stringResource(R.string.setup_style_instruction)
                             )
                         },
                         previous = PreviousKeyboard.fromName(previousName),
@@ -1110,9 +1179,10 @@ fun WelcomeWizard(
  * Finding (c): Choosing OTHER or FIRST in previous-keyboard does NOT call KeyboardPresets.apply(OWN) on entry;
  * it only pre-selects the radio button. Explicitly tapping OWN applies it.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StyleStep(
-    header: @Composable () -> Unit,
+    header: @Composable (compact: Boolean) -> Unit,
     previous: PreviousKeyboard?,
     presetName: String?,
     onPresetApplied: (KeyboardPreset) -> Unit,
@@ -1173,8 +1243,66 @@ private fun StyleStep(
         onPresetApplied(preset)
     }
 
+    // With the keyboard up there is room for little more than the question itself. The three styles
+    // stay out of the scrolling part: the text field scrolls itself into view and would push them away.
+    val compact = WindowInsets.isImeVisible
+
     Column(Modifier.fillMaxSize()) {
-        header()
+        header(compact)
+        if (!compact) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.setup_style_label),
+                style = MaterialTheme.typography.titleSmall.merge(color = textColor),
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            val presets = listOf(
+                Pair(KeyboardPreset.OWN, stringResource(R.string.setup_style_own)),
+                Pair(KeyboardPreset.GBOARD, stringResource(R.string.setup_style_gboard)),
+                Pair(KeyboardPreset.SAMSUNG, stringResource(R.string.setup_style_samsung))
+            )
+            presets.forEach { (preset, label) ->
+                val isSelected = selectedPreset == preset
+                // the name under the dot, so that it has the card's whole width
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(shape)
+                        .background(if (isSelected) accent.copy(alpha = if (dark) 0.20f else 0.14f) else fill)
+                        .border(
+                            BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) accent else border),
+                            shape
+                        )
+                        .selectable(
+                            selected = isSelected,
+                            role = Role.RadioButton,
+                            onClick = { selectPreset(preset) }
+                        )
+                        .padding(horizontal = 4.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    RadioButton(
+                        selected = isSelected,
+                        onClick = null,
+                        modifier = Modifier.size(20.dp),
+                        colors = RadioButtonDefaults.colors(selectedColor = accent, unselectedColor = textColorDim)
+                    )
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.bodySmall.merge(color = textColor),
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(8.dp))
         Column(
             modifier = Modifier
@@ -1182,58 +1310,6 @@ private fun StyleStep(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                stringResource(R.string.setup_style_label),
-                style = MaterialTheme.typography.titleSmall.merge(color = textColor),
-                fontWeight = FontWeight.SemiBold
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                val presets = listOf(
-                    Pair(KeyboardPreset.OWN, stringResource(R.string.setup_style_own)),
-                    Pair(KeyboardPreset.GBOARD, stringResource(R.string.setup_style_gboard)),
-                    Pair(KeyboardPreset.SAMSUNG, stringResource(R.string.setup_style_samsung))
-                )
-                presets.forEach { (preset, label) ->
-                    val isSelected = selectedPreset == preset
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 44.dp)
-                            .clip(shape)
-                            .background(if (isSelected) accent.copy(alpha = if (dark) 0.20f else 0.14f) else fill)
-                            .border(
-                                BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) accent else border),
-                                shape
-                            )
-                            .selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = { selectPreset(preset) }
-                            )
-                            .padding(horizontal = 6.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = isSelected,
-                            onClick = null,
-                            modifier = Modifier.size(20.dp),
-                            colors = RadioButtonDefaults.colors(selectedColor = accent, unselectedColor = textColorDim)
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            label,
-                            style = MaterialTheme.typography.bodySmall.merge(color = textColor),
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-
             // the label on its own line above the dots: it never wraps and the dots get the full width
             Column(
                 modifier = Modifier
@@ -1289,7 +1365,7 @@ private fun StyleStep(
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
                 placeholder = { Text(stringResource(R.string.setup_style_hint), style = MaterialTheme.typography.bodyMedium) },
-                minLines = 2,
+                minLines = if (compact) 1 else 2,
                 maxLines = 3,
                 shape = shape,
                 textStyle = MaterialTheme.typography.bodyMedium.merge(color = textColor),
@@ -1531,6 +1607,7 @@ private fun HeroWaves(dark: Boolean) {
 /** Big enough to be the page's subject rather than an icon above a heading. */
 private const val HERO_LOGO_DP = 140
 private const val HERO_LOGO_CLOSING_DP = 96
+private const val LINKED_MARK_DP = 96
 
 /**
  * One size for all three headline lines, and a leading tighter than the size.
