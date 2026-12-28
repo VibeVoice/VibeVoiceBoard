@@ -453,7 +453,7 @@ fun WelcomeWizard(
                 ?.let { VoiceGlow.renderMark(it, px) }
                 ?.asImageBitmap()
         }
-        Box(Modifier.fillMaxWidth().padding(vertical = 20.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
             if (mark != null)
                 Image(
                     BitmapPainter(mark), null,
@@ -796,7 +796,8 @@ fun WelcomeWizard(
                             stringResource(R.string.setup_try_phase_c_instruction)
                         )
                     }
-                    StepHeader(3, title, instruction)
+                    // after a refusal the text below says it, and the line makes room for the buttons
+                    StepHeader(3, title, instruction.takeUnless { phase == TryPhase.B && micDenied })
 
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
@@ -915,6 +916,7 @@ fun WelcomeWizard(
                     if (confirmSkip && !micGranted) {
                         AlertDialog(
                             onDismissRequest = { confirmSkip = false },
+                            modifier = Modifier.padding(horizontal = 24.dp),
                             // solid, so that nothing of the page shows through the question
                             containerColor = if (dark) Color(0xFF1C1B1F) else Color.White,
                             text = {
