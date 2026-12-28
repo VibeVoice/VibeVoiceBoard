@@ -154,7 +154,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_style_own">VibeVoice</string>
     <string name="setup_style_gboard">Google</string>
     <string name="setup_style_samsung">Samsung</string>
-    <string name="setup_style_hint">Hier tippen, um die Tastatur auszuprobieren…</string>
+    <string name="setup_style_hint">Tastatur hier testen…</string>
     <string name="setup_vibrate_switch">Beim Tippen vibrieren</string>
     <!-- "VibeVoice typing" is the feature's name, not a description, so it stays as it is. The
          slogan on the last setup page is the brand's own wording and stays English for the same

@@ -1082,10 +1082,16 @@ fun WelcomeWizard(
                 } else if (step == STEP_STYLE) {
                     StyleStep(
                         header = { compact ->
-                            StepHeader(
+                            // with the keyboard up, the title alone: the try field needs the room
+                            if (compact) Text(
+                                stringResource(R.string.setup_style_title),
+                                style = MaterialTheme.typography.titleLarge.merge(color = textColor),
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.fillMaxWidth()
+                            ) else StepHeader(
                                 6,
                                 stringResource(R.string.setup_style_title),
-                                if (compact) null else stringResource(R.string.setup_style_instruction)
+                                stringResource(R.string.setup_style_instruction)
                             )
                         },
                         previous = PreviousKeyboard.fromName(previousName),
