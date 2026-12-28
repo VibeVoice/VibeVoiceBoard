@@ -208,7 +208,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_try_phase_b_title_untyped">Jetzt probier deine Stimme aus.</string>
     <string name="setup_try_type_hint">Hier tippen…</string>
     <string name="setup_mic_denied">Ohne Mikrofon keine Spracheingabe. Tippen geht weiterhin. Du kannst es später erlauben.</string>
-    <string name="vibevoice_listening_timer">Höre zu, tippen zum Stoppen %s</string>
+    <string name="vibevoice_listening_timer">Zum Stoppen tippen · %s</string>
     <string name="vibevoice_mic_continue">Weiter</string>
     <string name="vibevoice_mic_on">Mikrofon an. Tippe auf das V, um zu beginnen.</string>
     <string name="setup_step1_android_warning">Android warnt, dass eine Tastatur mitlesen kann, was du tippst. Diese Warnung kommt bei jeder Tastatur.</string>
