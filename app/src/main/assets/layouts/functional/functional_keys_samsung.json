@@ -7,7 +7,7 @@
   [
     { "$": "keyboard_state_selector",
       "alphabet": { "label": "!#1", "code": -10001, "width": 0.138, "type": "function" },
-      "default": { "label": "alpha", "width": 0.138 }
+      "default": { "label": "ABC", "code": -10001, "width": 0.138, "type": "function" }
     },
     { "$": "keyboard_state_selector", "languageKeyEnabled": { "$": "keyboard_state_selector", "alphabet": { "label": "language_switch", "width": 0.10 }}},
     { "$": "variation_selector",
