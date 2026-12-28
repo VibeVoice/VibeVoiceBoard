@@ -662,6 +662,7 @@ fun WelcomeWizard(
                     var micAsked by rememberSaveable { mutableStateOf(false) }
                     var askedByTap by rememberSaveable { mutableStateOf(false) }
                     var confirmSkip by rememberSaveable { mutableStateOf(false) }
+                    var disclose by rememberSaveable { mutableStateOf(false) }
                     var practiceText by rememberSaveable { mutableStateOf("") }
                     var hasDictated by rememberSaveable { mutableStateOf(false) }
                     var micDenied by rememberSaveable { mutableStateOf(false) }
@@ -724,9 +725,11 @@ fun WelcomeWizard(
                             }
                         }
                     }
+                    // Play requires the disclosure before the system's question, on every way to it:
+                    // only its Continue button launches the request.
                     fun askForMicrophone(byTap: Boolean) {
                         askedByTap = byTap
-                        micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                        disclose = true
                     }
                     LaunchedEffect(Unit) {
                         if (!micGranted && !micAsked) {
@@ -735,6 +738,39 @@ fun WelcomeWizard(
                         }
                     }
                     val focusRequester = remember { FocusRequester() }
+                    if (disclose && !micGranted) {
+                        AlertDialog(
+                            onDismissRequest = { disclose = false },
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                            containerColor = if (dark) Color(0xFF1C1B1F) else Color.White,
+                            title = {
+                                Text(
+                                    stringResource(R.string.vibevoice_mic_disclosure_title),
+                                    style = MaterialTheme.typography.titleLarge.merge(color = textColor)
+                                )
+                            },
+                            text = {
+                                Text(
+                                    stringResource(R.string.setup_mic_disclosure),
+                                    style = MaterialTheme.typography.bodyLarge.merge(color = textColor)
+                                )
+                            },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        disclose = false
+                                        micLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = Brand.accent(dark), contentColor = Color.White)
+                                ) { Text(stringResource(R.string.vibevoice_mic_continue)) }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { disclose = false }) {
+                                    Text(stringResource(R.string.setup_overlay_not_now), color = Brand.textDim(dark))
+                                }
+                            }
+                        )
+                    }
 
                     // The keyboard is up to type and to dictate. Asking for the microphone needs the
                     // room instead: on a small screen it covered the button that does the asking.
