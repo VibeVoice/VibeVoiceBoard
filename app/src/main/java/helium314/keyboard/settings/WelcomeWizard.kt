@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
@@ -1257,6 +1258,10 @@ private fun StyleStep(
         mutableStateOf(ctx.prefs().getBoolean(KeySettings.PREF_VIBRATE_ON, Defaults.PREF_VIBRATE_ON))
     }
 
+    // presets write this one too, so it is read again after every preset
+    fun readNumberRow() = ctx.prefs().getBoolean(KeySettings.PREF_SHOW_NUMBER_ROW, Defaults.PREF_SHOW_NUMBER_ROW)
+    var numberRow by rememberSaveable { mutableStateOf(readNumberRow()) }
+
     var testText by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
 
@@ -1265,6 +1270,7 @@ private fun StyleStep(
             val initial = previous?.toPreset()
             if (initial != null) {
                 KeyboardPresets.apply(ctx, initial)
+                numberRow = readNumberRow()
                 (ctx.getActivity() as? SettingsActivity)?.prefChanged()
                 KeyboardSwitcher.getInstance().reloadKeyboard()
                 onPresetApplied(initial)
@@ -1283,6 +1289,7 @@ private fun StyleStep(
     fun selectPreset(preset: KeyboardPreset) {
         selectedPreset = preset
         KeyboardPresets.apply(ctx, preset)
+        numberRow = readNumberRow()
         (ctx.getActivity() as? SettingsActivity)?.prefChanged()
         KeyboardSwitcher.getInstance().reloadKeyboard()
         onPresetApplied(preset)
@@ -1372,35 +1379,46 @@ private fun StyleStep(
                 androidx.compose.runtime.key(selectedPreset) { AccentDots(Modifier.fillMaxWidth(), ringColor = textColor) }
             }
 
-            Row(
+            // one card for both switches, which takes less height than two
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(shape)
                     .background(fill)
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(horizontal = 14.dp, vertical = 2.dp)
             ) {
-                Text(
-                    stringResource(R.string.setup_vibrate_switch),
-                    style = MaterialTheme.typography.bodyMedium.merge(color = textColor),
-                    modifier = Modifier.weight(1f)
-                )
-                Switch(
-                    checked = vibrateEnabled,
-                    onCheckedChange = { checked ->
-                        vibrateEnabled = checked
-                        ctx.prefs().edit().putBoolean(KeySettings.PREF_VIBRATE_ON, checked).apply()
-                        (ctx.getActivity() as? SettingsActivity)?.prefChanged()
-                        KeyboardSwitcher.getInstance().reloadKeyboard()
-                    },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = accent,
-                        uncheckedThumbColor = textColorDim,
-                        uncheckedTrackColor = fill
-                    )
-                )
+                @Composable fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(label, style = MaterialTheme.typography.bodyMedium.merge(color = textColor), modifier = Modifier.weight(1f))
+                        Switch(
+                            checked = checked,
+                            onCheckedChange = null,
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color.White,
+                                checkedTrackColor = accent,
+                                uncheckedThumbColor = textColorDim,
+                                uncheckedTrackColor = fill
+                            )
+                        )
+                    }
+                }
+                SwitchRow(stringResource(R.string.number_row), numberRow) { checked ->
+                    numberRow = checked
+                    ctx.prefs().edit().putBoolean(KeySettings.PREF_SHOW_NUMBER_ROW, checked).apply()
+                    (ctx.getActivity() as? SettingsActivity)?.prefChanged()
+                    KeyboardSwitcher.getInstance().setThemeNeedsReload()
+                }
+                SwitchRow(stringResource(R.string.setup_vibrate_switch), vibrateEnabled) { checked ->
+                    vibrateEnabled = checked
+                    ctx.prefs().edit().putBoolean(KeySettings.PREF_VIBRATE_ON, checked).apply()
+                    (ctx.getActivity() as? SettingsActivity)?.prefChanged()
+                    KeyboardSwitcher.getInstance().reloadKeyboard()
+                }
             }
 
             OutlinedTextField(
