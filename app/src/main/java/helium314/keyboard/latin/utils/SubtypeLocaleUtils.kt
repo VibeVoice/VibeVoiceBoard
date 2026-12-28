@@ -156,7 +156,7 @@ object SubtypeLocaleUtils {
 
         val name = runCatching {
             if (displayLocale == null) resources.getString(nameResId, replacementString)
-            else runInLocale(resources, displayLocale) { resources.getString(nameResId, replacementString) }
+            else runInLocale(resources, displayLocale) { it.getString(nameResId, replacementString) }
         }.getOrNull() ?: locale().localizedDisplayName(resources, displayLocale)
         val displayName = StringUtils.capitalizeFirstCodePoint(name, actualDisplayLocale)
         if (displayLocale == null && !containsExtraValueKey(ExtraValue.IS_ADDITIONAL_SUBTYPE))
