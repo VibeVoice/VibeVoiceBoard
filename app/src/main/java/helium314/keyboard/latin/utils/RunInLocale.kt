@@ -20,5 +20,12 @@ fun <T> runInLocale(resources: Resources, locale: Locale, run: (Resources) -> T)
     val config = Configuration(resources.configuration)
     config.setLocale(locale)
     @Suppress("deprecation") val res = Resources(resources.assets, resources.displayMetrics, config)
-    return run(res)
+    // res shares the AssetManager, which is now set to the other locale. Callers rely on that inside
+    // run (they also read from the original resources there), but it must not last: afterwards the
+    // whole app read its strings in that locale.
+    try {
+        return run(res)
+    } finally {
+        @Suppress("deprecation") resources.updateConfiguration(resources.configuration, resources.displayMetrics)
+    }
 }
