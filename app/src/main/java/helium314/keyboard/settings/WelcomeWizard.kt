@@ -10,6 +10,8 @@ import android.view.inputmethod.InputMethodManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -679,9 +681,8 @@ fun WelcomeWizard(
                         }
                         val granted = ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
                         micGranted = granted
-                        if (granted && phase == TryPhase.B) {
-                            phase = TryPhase.C
-                        }
+                        // both ways: a restored screen may still be on the practice of a permission since withdrawn
+                        phase = if (granted) TryPhase.C else TryPhase.B
                     }
 
                     // Reset PREF_HAS_DICTATED on entering Step 2, and listen for dictation events from LatinIME
@@ -741,7 +742,9 @@ fun WelcomeWizard(
                     if (disclose && !micGranted) {
                         AlertDialog(
                             onDismissRequest = { disclose = false },
-                            modifier = Modifier.padding(horizontal = 24.dp),
+                            // the platform's dialog width broke the sentence every few words on a phone
+                            properties = DialogProperties(usePlatformDefaultWidth = false),
+                            modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 480.dp),
                             containerColor = if (dark) Color(0xFF1C1B1F) else Color.White,
                             title = {
                                 Text(
@@ -820,7 +823,7 @@ fun WelcomeWizard(
                             placeholder = {
                                 Text(stringResource(R.string.setup_try_hint))
                             },
-                            minLines = 3,
+                            minLines = 2,
                             shape = cardShape,
                             textStyle = MaterialTheme.typography.bodyLarge.merge(color = textColor),
                             // Brand colours, not the Material defaults, which resolve to the wallpaper accent.

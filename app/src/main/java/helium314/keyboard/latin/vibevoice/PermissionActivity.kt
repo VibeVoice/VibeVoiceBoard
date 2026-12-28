@@ -1,5 +1,7 @@
 package helium314.keyboard.latin.vibevoice
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.window.DialogProperties
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -74,8 +76,9 @@ class PermissionActivity : ComponentActivity() {
                 // an invisible activity behind waiting for a result that will never come.
                 AlertDialog(
                     onDismissRequest = { finish() },
-                    // the translucent activity gives the dialog no margin of its own
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    // the translucent activity gives the dialog no margin of its own; the platform width is narrow
+                    properties = DialogProperties(usePlatformDefaultWidth = false),
+                    modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 480.dp),
                     title = { Text(stringResource(R.string.vibevoice_mic_disclosure_title)) },
                     text = { Text(stringResource(R.string.setup_mic_disclosure)) },
                     confirmButton = {
