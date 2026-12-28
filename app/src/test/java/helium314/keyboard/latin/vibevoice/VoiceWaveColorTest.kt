@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The waves have one colour of their own: not the theme's gesture trail, not the preset's palette, not the accent.
+ * The waves wear the accent the user picked, else the system's: not the theme's gesture trail, not the preset's palette.
  * Draws the real [VoiceWaveView] and samples its pixels; writes PNGs to $STRIP_SHOT_DIR when set.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -71,36 +71,28 @@ class VoiceWaveColorTest {
         }
     }
 
-    private fun hue(rgb: Int): Float = FloatArray(3).also { Color.colorToHSV(rgb or 0xFF000000.toInt(), it) }[0]
-
     @Test
-    fun wavesUseTheirOwnColourWhateverThePresetOrAccent() {
-        val colours = mutableListOf<Int>()
-        for ((name, setup) in listOf<Pair<String, () -> Unit>>(
-            "own_unset" to { context.prefs().edit(commit = true) { clear() } },
-            "samsung_orange" to { context.prefs().edit(commit = true) { clear() }; KeyboardPresets.apply(context, KeyboardPreset.SAMSUNG); KeyboardPresets.setAccent(context, KeyboardAccent.ORANGE) },
-            "gboard_custom_navy" to { context.prefs().edit(commit = true) { clear() }; KeyboardPresets.apply(context, KeyboardPreset.GBOARD); KeyboardPresets.setCustomAccent(context, 0xFF1E3A8A.toInt()) },
-            "own_pink" to { context.prefs().edit(commit = true) { clear() }; KeyboardPresets.setAccent(context, KeyboardAccent.PINK) },
+    fun wavesWearThePickedAccentElseTheSystemColour() {
+        val system = { SystemAccent.recordingColor(context, night = true) }
+        for ((name, setup, want) in listOf<Triple<String, () -> Unit, () -> Int>>(
+            Triple("own_unset", {}, system),
+            Triple("own_auto", { KeyboardPresets.setAccent(context, KeyboardAccent.AUTO) }, system),
+            Triple("samsung_orange", { KeyboardPresets.apply(context, KeyboardPreset.SAMSUNG); KeyboardPresets.setAccent(context, KeyboardAccent.ORANGE) },
+                { KeyboardAccent.ORANGE.color }),
+            Triple("gboard_custom_navy", { KeyboardPresets.apply(context, KeyboardPreset.GBOARD); KeyboardPresets.setCustomAccent(context, 0xFF1E3A8A.toInt()) },
+                { 0xFF1E3A8A.toInt() }),
         )) {
+            context.prefs().edit(commit = true) { clear() }
             setup()
             val (rgb, alpha) = waveColor(draw(Color.TRANSPARENT))
-            println("WAVECOLOR $name rgb=#%06X alpha=$alpha hue=%.1f".format(rgb, hue(rgb)))
+            val expected = want()
             assertTrue("$name: most opaque wave pixel only had alpha $alpha", alpha >= 150)
-            colours.add(rgb)
+            assertTrue("$name: #%06X is not #%06X".format(rgb, expected and 0xFFFFFF),
+                Math.abs(Color.red(rgb) - Color.red(expected)) <= 4 && Math.abs(Color.green(rgb) - Color.green(expected)) <= 4
+                    && Math.abs(Color.blue(rgb) - Color.blue(expected)) <= 4)
             save("wave_${name}_dark", draw(0xFF16141A.toInt()))
             save("wave_${name}_light", draw(0xFFECE8F0.toInt()))
         }
-        // one colour for all of them, within the rounding of the alpha blend
-        val first = colours.first()
-        for (c in colours) {
-            assertTrue("wave colours differ: ${colours.map { "#%06X".format(it) }}",
-                Math.abs(Color.red(c) - Color.red(first)) <= 3 && Math.abs(Color.green(c) - Color.green(first)) <= 3 && Math.abs(Color.blue(c) - Color.blue(first)) <= 3)
-        }
-        // and it is the system accent for night (system_accent1_100), not anything of the theme
-        val want = SystemAccent.recordingColor(context, night = true)
-        println("WAVECOLOR expected system_accent1_100=#%06X (Robolectric's own palette, not a phone's)".format(want and 0xFFFFFF))
-        assertTrue("#%06X is not #%06X".format(first, want and 0xFFFFFF),
-            Math.abs(Color.red(first) - Color.red(want)) <= 4 && Math.abs(Color.green(first) - Color.green(want)) <= 4 && Math.abs(Color.blue(first) - Color.blue(want)) <= 4)
     }
 
     @Test
