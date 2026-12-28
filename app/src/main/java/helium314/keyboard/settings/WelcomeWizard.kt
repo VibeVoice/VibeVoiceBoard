@@ -973,6 +973,7 @@ fun WelcomeWizard(
                             dismissButton = {
                                 TextButton(onClick = {
                                     confirmSkip = false
+                                    ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false).apply()
                                     step = STEP_LINK
                                 }) { Text(stringResource(R.string.setup_skip_mic_anyway), color = Brand.textDim(dark)) }
                             }
