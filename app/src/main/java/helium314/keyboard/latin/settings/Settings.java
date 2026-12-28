@@ -315,6 +315,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
             ToolbarUtilsKt.clearCustomToolbarKeyCodes();
             loadSettings(mContext, mSettingsValues.mLocale, mSettingsValues.mInputAttributes);
             StatsUtils.onLoadSettings(mSettingsValues);
+            // it keeps its own reference, and would otherwise vibrate and click by the old values until the next restart
+            AudioAndHapticFeedbackManager.getInstance().onSettingsChanged(mSettingsValues);
         } finally {
             mSettingsValuesLock.unlock();
         }

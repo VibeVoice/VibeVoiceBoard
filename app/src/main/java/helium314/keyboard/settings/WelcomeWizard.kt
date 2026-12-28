@@ -138,7 +138,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class TryPhase { A, B, C }
+private enum class TryPhase { B, C }
 
 private enum class TrialState {
     IDLE,
@@ -541,46 +541,6 @@ fun WelcomeWizard(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(12.dp))
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(cardShape)
-                            .background(color = stepBackgroundColor)
-                            .padding(14.dp)
-                    ) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painterResource(if (isImeEnabled) R.drawable.ic_setup_check else R.drawable.ic_setup_open),
-                                null,
-                                Modifier.padding(end = 10.dp).size(24.dp),
-                                tint = if (isImeEnabled) Brand.accent(dark) else textColorDim
-                            )
-                            Text(
-                                stringResource(R.string.setup_step1_tick_enable, appName),
-                                style = MaterialTheme.typography.bodyLarge.merge(
-                                    color = if (isImeEnabled) textColor else textColorDim
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painterResource(if (isImeCurrent) R.drawable.ic_setup_check else R.drawable.ic_setup_open),
-                                null,
-                                Modifier.padding(end = 10.dp).size(24.dp),
-                                tint = if (isImeCurrent) Brand.accent(dark) else textColorDim
-                            )
-                            Text(
-                                stringResource(R.string.setup_step1_tick_select),
-                                style = MaterialTheme.typography.bodyLarge.merge(
-                                    color = if (isImeCurrent) textColor else textColorDim
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
                     when {
                         !isImeEnabled -> {
                             ActionRow(
@@ -625,6 +585,46 @@ fun WelcomeWizard(
                             }
                         }
                     }
+                    Spacer(Modifier.height(8.dp))
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(cardShape)
+                            .background(color = stepBackgroundColor)
+                            .padding(14.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painterResource(if (isImeEnabled) R.drawable.ic_setup_check else R.drawable.ic_setup_open),
+                                null,
+                                Modifier.padding(end = 10.dp).size(24.dp),
+                                tint = if (isImeEnabled) Brand.accent(dark) else textColorDim
+                            )
+                            Text(
+                                stringResource(R.string.setup_step1_tick_enable, appName),
+                                style = MaterialTheme.typography.bodyLarge.merge(
+                                    color = if (isImeEnabled) textColor else textColorDim
+                                ),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painterResource(if (isImeCurrent) R.drawable.ic_setup_check else R.drawable.ic_setup_open),
+                                null,
+                                Modifier.padding(end = 10.dp).size(24.dp),
+                                tint = if (isImeCurrent) Brand.accent(dark) else textColorDim
+                            )
+                            Text(
+                                stringResource(R.string.setup_step1_tick_select),
+                                style = MaterialTheme.typography.bodyLarge.merge(
+                                    color = if (isImeCurrent) textColor else textColorDim
+                                ),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
                 } else if (step == STEP_LANGUAGE) {
                     LanguageStep(
                         previous = PreviousKeyboard.fromName(previousName),
@@ -657,12 +657,11 @@ fun WelcomeWizard(
                     var phase by rememberSaveable {
                         mutableStateOf(
                             if (ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO)
-                                    == PackageManager.PERMISSION_GRANTED) TryPhase.A else TryPhase.B
+                                    == PackageManager.PERMISSION_GRANTED) TryPhase.C else TryPhase.B
                         )
                     }
                     var micAsked by rememberSaveable { mutableStateOf(false) }
                     var askedByTap by rememberSaveable { mutableStateOf(false) }
-                    var confirmSkip by rememberSaveable { mutableStateOf(false) }
                     var disclose by rememberSaveable { mutableStateOf(false) }
                     var practiceText by rememberSaveable { mutableStateOf("") }
                     var hasDictated by rememberSaveable { mutableStateOf(false) }
@@ -788,28 +787,6 @@ fun WelcomeWizard(
                         }
                     }
 
-                    // Phase A: advances after user types >= 2 characters plus 1s pause
-                    LaunchedEffect(practiceText) {
-                        if (step == STEP_PRACTICE && phase == TryPhase.A && practiceText.length >= 2) {
-                            delay(1000)
-                            if (phase == TryPhase.A) {
-                                phase = if (micGranted) TryPhase.C else TryPhase.B
-                            }
-                        }
-                    }
-
-                    // Phase A timeout: advances after 6s unless the user is typing enough to advance on
-                    // their own. Keyed on fewer than two characters, not on empty: a single stray
-                    // letter cancelled this timeout and never reached the typing rule either.
-                    LaunchedEffect(step, phase, practiceText.length < 2) {
-                        if (step == STEP_PRACTICE && phase == TryPhase.A && practiceText.length < 2) {
-                            delay(6000)
-                            if (phase == TryPhase.A && practiceText.length < 2) {
-                                phase = if (micGranted) TryPhase.C else TryPhase.B
-                            }
-                        }
-                    }
-
                     // Phase C pulse & timeout: pulses toolbar key, auto-clears after 15s
                     LaunchedEffect(phase) {
                         if (step == STEP_PRACTICE && phase == TryPhase.C) {
@@ -820,10 +797,6 @@ fun WelcomeWizard(
                     }
 
                     val (title, instruction) = when (phase) {
-                        TryPhase.A -> Pair(
-                            stringResource(R.string.setup_try_phase_a_title),
-                            stringResource(R.string.setup_try_phase_a_instruction)
-                        )
                         TryPhase.B -> Pair(
                             stringResource(R.string.setup_try_mic_title),
                             stringResource(R.string.setup_try_mic_instruction)
@@ -836,31 +809,32 @@ fun WelcomeWizard(
                     // after a refusal the text below says it, and the line makes room for the buttons
                     StepHeader(3, title, instruction.takeUnless { phase == TryPhase.B && micDenied })
 
-                    Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = practiceText,
-                        onValueChange = { practiceText = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focusRequester),
-                        placeholder = {
-                            Text(stringResource(if (phase == TryPhase.C) R.string.setup_try_hint else R.string.setup_try_type_hint))
-                        },
-                        // one line while the microphone is asked for, so that both buttons fit a small screen
-                        minLines = if (phase == TryPhase.B) 1 else 3,
-                        shape = cardShape,
-                        textStyle = MaterialTheme.typography.bodyLarge.merge(color = textColor),
-                        // Brand colours, not the Material defaults, which resolve to the wallpaper accent.
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Brand.accent(dark),
-                            unfocusedBorderColor = stepBorderColor,
-                            cursorColor = Brand.accent(dark),
-                            focusedContainerColor = stepBackgroundColor,
-                            unfocusedContainerColor = stepBackgroundColor
+                    if (phase == TryPhase.C) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = practiceText,
+                            onValueChange = { practiceText = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester),
+                            placeholder = {
+                                Text(stringResource(R.string.setup_try_hint))
+                            },
+                            minLines = 3,
+                            shape = cardShape,
+                            textStyle = MaterialTheme.typography.bodyLarge.merge(color = textColor),
+                            // Brand colours, not the Material defaults, which resolve to the wallpaper accent.
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Brand.accent(dark),
+                                unfocusedBorderColor = stepBorderColor,
+                                cursorColor = Brand.accent(dark),
+                                focusedContainerColor = stepBackgroundColor,
+                                unfocusedContainerColor = stepBackgroundColor
+                            )
                         )
-                    )
+                    }
 
-                    if (trialState != TrialState.GRANTED && !VibeVoiceClient.isLinked(ctx) && !VibeVoiceClient.isTrialSpent(ctx)) {
+                    if (phase == TryPhase.C && trialState != TrialState.GRANTED && !VibeVoiceClient.isLinked(ctx) && !VibeVoiceClient.isTrialSpent(ctx)) {
                         val isConnecting = trialState == TrialState.LOADING || trialState == TrialState.IDLE
                         Spacer(Modifier.height(8.dp))
                         Row(
@@ -909,13 +883,12 @@ fun WelcomeWizard(
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(8.dp))
-                        ActionRow(
-                            R.drawable.ic_setup_key,
-                            stringResource(R.string.setup_mic_grant),
-                            active = true
-                        ) {
-                            askForMicrophone(byTap = true)
-                        }
+                        Button(
+                            onClick = { askForMicrophone(byTap = true) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                            shape = RoundedCornerShape(percent = 50),
+                            colors = ButtonDefaults.buttonColors(containerColor = Brand.accent(dark), contentColor = Color.White)
+                        ) { Text(stringResource(R.string.setup_mic_grant), style = MaterialTheme.typography.titleMedium) }
                         if (micDenied) {
                             Spacer(Modifier.height(8.dp))
                             Text(
@@ -927,58 +900,15 @@ fun WelcomeWizard(
                     }
 
                     Spacer(Modifier.height(8.dp))
-                    if (hasDictated) {
+                    if (phase == TryPhase.C) {
                         ActionRow(
-                            R.drawable.ic_setup_check,
-                            stringResource(R.string.setup_next_action),
-                            active = true
+                            if (hasDictated) R.drawable.ic_setup_check else R.drawable.ic_setup_select,
+                            stringResource(if (hasDictated) R.string.setup_next_action else R.string.setup_try_skip_practice),
+                            active = hasDictated
                         ) {
                             ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false).apply()
                             step = STEP_LINK
                         }
-                    } else {
-                        ActionRow(
-                            R.drawable.ic_setup_select,
-                            stringResource(if (micGranted) R.string.setup_try_skip_practice else R.string.setup_try_skip),
-                            active = false
-                        ) {
-                            if (micGranted) {
-                                ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false).apply()
-                                step = STEP_LINK
-                            } else {
-                                confirmSkip = true
-                            }
-                        }
-                    }
-                    if (confirmSkip && !micGranted) {
-                        AlertDialog(
-                            onDismissRequest = { confirmSkip = false },
-                            modifier = Modifier.padding(horizontal = 24.dp),
-                            // solid, so that nothing of the page shows through the question
-                            containerColor = if (dark) Color(0xFF1C1B1F) else Color.White,
-                            text = {
-                                Text(
-                                    stringResource(R.string.setup_skip_mic_message),
-                                    style = MaterialTheme.typography.bodyLarge.merge(color = textColor)
-                                )
-                            },
-                            confirmButton = {
-                                Button(
-                                    onClick = {
-                                        confirmSkip = false
-                                        askForMicrophone(byTap = true)
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = Brand.accent(dark), contentColor = Color.White)
-                                ) { Text(stringResource(R.string.setup_skip_mic_allow)) }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = {
-                                    confirmSkip = false
-                                    ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_KEY_PULSE, false).apply()
-                                    step = STEP_LINK
-                                }) { Text(stringResource(R.string.setup_skip_mic_anyway), color = Brand.textDim(dark)) }
-                            }
-                        )
                     }
                 } else if (step == STEP_LINK) {
                     var linked by rememberSaveable { mutableStateOf(VibeVoiceClient.isLinked(ctx)) }

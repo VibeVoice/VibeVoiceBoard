@@ -775,14 +775,13 @@ language, hence "No language". -->
     <string name="brand_slogan_line2" translatable="false">Start speaking.</string>
     <string name="brand_subline">Speech to text for everywhere you type.</string>
 
-    <string name="setup_try_hint">Tap here, then start dictating…</string>
+    <string name="setup_try_hint">Your words appear here.</string>
     <!-- Prominent disclosure. Play requires this to be visible in the foreground, before the
          first microphone access, and not only in the privacy policy. It sits on the step that
          asks for the permission, above the button that asks. -->
     <string name="setup_mic_disclosure">While you dictate, what you say is sent to vibevoice.net to be transcribed. The recording is deleted as soon as the transcript exists or the attempt fails, and nothing is sent at any other time.</string>
     <string name="vibevoice_mic_disclosure_title">Before the microphone</string>
     <string name="setup_extras_overlay_preview">Only there while you dictate. Drag it to the clipboard to stop and copy, or to the X to stop and drop untyped text.</string>
-    <string name="setup_try_skip">Skip this</string>
 
     <!-- Shown when the free trial minutes have been spent. Not an error: an invitation. -->
     <string name="vibevoice_trial_over">Your free minutes are used up. Link a VibeVoice account to keep dictating — 30 minutes a month, no cost.</string>
@@ -795,8 +794,6 @@ language, hence "No language". -->
     <string name="setup_step1_tick_select">Select it as your keyboard</string>
     <string name="setup_step1_action_switch">"Switch to %s"</string>
 
-    <string name="setup_try_phase_a_title">"Your keyboard is ready."</string>
-    <string name="setup_try_phase_a_instruction">Type something.</string>
     <string name="setup_try_phase_c_title">Tap the mark and say something.</string>
     <string name="setup_try_phase_c_instruction">Tap the V at the top right of the keyboard, speak, and tap it again. Or long-press the space bar to start and tap it to stop.</string>
     <string name="setup_try_trial_connecting">Setting up your free trial minutes…</string>
@@ -1533,7 +1530,6 @@ New dictionary:
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
-    <string name="setup_try_type_hint">Type here…</string>
     <string name="setup_mic_denied">No microphone, no voice typing. Typing still works. You can allow it later.</string>
     <string name="vibevoice_listening_timer">Tap to stop · %s</string>
     <string name="vibevoice_mic_continue">Continue</string>
@@ -1553,7 +1549,4 @@ New dictionary:
     <string name="setup_try_mic_title">Let it hear you.</string>
     <string name="setup_try_mic_instruction">Voice typing needs the microphone.</string>
     <string name="setup_try_skip_practice">Skip practice</string>
-    <string name="setup_skip_mic_message">Without the microphone there is no voice typing.</string>
-    <string name="setup_skip_mic_allow">Allow microphone</string>
-    <string name="setup_skip_mic_anyway">Skip anyway</string>
 </resources>

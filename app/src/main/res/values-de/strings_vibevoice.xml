@@ -111,11 +111,10 @@ SPDX-License-Identifier: GPL-3.0-only
 
     <!-- Wortmarke und Slogan bleiben englisch, siehe die Begruendung in values/strings.xml. -->
     <string name="brand_subline">Sprache zu Text, überall wo du tippst.</string>
-    <string name="setup_try_hint">Hier tippen und losdiktieren…</string>
+    <string name="setup_try_hint">Hier erscheint dein Text.</string>
     <string name="setup_mic_disclosure">Während du diktierst, wird das Gesprochene zum Transkribieren an vibevoice.net gesendet. Die Aufnahme wird gelöscht, sobald das Transkript vorliegt oder der Versuch fehlschlägt, und zu keinem anderen Zeitpunkt wird etwas gesendet.</string>
     <string name="vibevoice_mic_disclosure_title">Bevor das Mikrofon angeht</string>
     <string name="setup_extras_overlay_preview">Nur beim Diktieren da. Auf die Ablage ziehen: stoppen und kopieren. Auf das X: Ungetipptes verwerfen.</string>
-    <string name="setup_try_skip">Überspringen</string>
     <string name="vibevoice_trial_over">Deine Gratis-Minuten sind aufgebraucht. Verknüpf ein VibeVoice-Konto, um weiter zu diktieren – 30 Minuten im Monat, kostenlos.</string>
     <string name="setup_step1_turn_on">"Einschalten"</string>
     <string name="setup_step1_turn_on_instruction">"Aktiviere %s in den Systemeinstellungen und wähle es als deine Tastatur aus."</string>
@@ -123,8 +122,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_step1_tick_enable">"%s aktivieren"</string>
     <string name="setup_step1_tick_select">Als Tastatur auswählen</string>
     <string name="setup_step1_action_switch">"Zu %s wechseln"</string>
-    <string name="setup_try_phase_a_title">"Deine Tastatur ist bereit."</string>
-    <string name="setup_try_phase_a_instruction">Tippe etwas.</string>
     <string name="setup_try_phase_c_title">Tippe auf die Marke und sag etwas.</string>
     <string name="setup_try_phase_c_instruction">Tippe oben rechts auf das V, sprich und tippe noch einmal darauf. Oder starte mit langem Druck auf die Leertaste und stoppe mit einem Tipp.</string>
     <string name="setup_try_trial_connecting">Kostenlose Testminuten werden eingerichtet…</string>
@@ -203,7 +200,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="switcher_entry_summary">Stil und Sprachen übernehmen</string>
     <string name="switcher_settings_title">Von einer anderen Tastatur wechseln?</string>
     <string name="switcher_settings_summary">Layout anpassen und Sprachen einrichten</string>
-    <string name="setup_try_type_hint">Hier tippen…</string>
     <string name="setup_mic_denied">Ohne Mikrofon keine Spracheingabe. Tippen geht weiterhin. Du kannst es später erlauben.</string>
     <string name="vibevoice_listening_timer">Zum Stoppen tippen · %s</string>
     <string name="vibevoice_mic_continue">Weiter</string>
@@ -223,7 +219,4 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_try_mic_title">Lass sie dich hören.</string>
     <string name="setup_try_mic_instruction">Für die Spracheingabe braucht es das Mikrofon.</string>
     <string name="setup_try_skip_practice">Übung überspringen</string>
-    <string name="setup_skip_mic_message">Ohne Mikrofon gibt es keine Spracheingabe.</string>
-    <string name="setup_skip_mic_allow">Mikrofon erlauben</string>
-    <string name="setup_skip_mic_anyway">Trotzdem überspringen</string>
 </resources>
