@@ -1538,7 +1538,7 @@ New dictionary:
     <string name="setup_try_phase_b_title_untyped">Now try your voice.</string>
     <string name="setup_try_type_hint">Type here…</string>
     <string name="setup_mic_denied">No microphone, no voice typing. Typing still works. You can allow it later.</string>
-    <string name="vibevoice_listening_timer">Listening, tap to stop %s</string>
+    <string name="vibevoice_listening_timer">Tap to stop · %s</string>
     <string name="vibevoice_mic_continue">Continue</string>
     <string name="vibevoice_mic_on">Microphone on. Tap the V to start.</string>
     <string name="setup_step1_android_warning">Android will warn that a keyboard can read what you type. It shows this for every keyboard.</string>
