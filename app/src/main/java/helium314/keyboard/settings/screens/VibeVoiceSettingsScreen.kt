@@ -2,6 +2,7 @@ package helium314.keyboard.settings.screens
 
 import android.Manifest
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -127,6 +128,14 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
     val prefs = remember(context) { VibeVoiceClient.vibeVoicePrefs(context) }
 
     var apiKey by remember { mutableStateOf(prefs.getString(VIBEVOICE_API_KEY_PREF, null)) }
+    // The account can also be linked from elsewhere while this screen stays composed (setup wizard).
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            apiKey = prefs.getString(VIBEVOICE_API_KEY_PREF, null)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     // Saveable: a rotation used to throw away a report half typed.
