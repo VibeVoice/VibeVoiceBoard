@@ -2,6 +2,7 @@ package helium314.keyboard.settings.screens
 
 import android.Manifest
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -127,6 +128,14 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
     val prefs = remember(context) { VibeVoiceClient.vibeVoicePrefs(context) }
 
     var apiKey by remember { mutableStateOf(prefs.getString(VIBEVOICE_API_KEY_PREF, null)) }
+    // The account can also be linked from elsewhere while this screen stays composed (setup wizard).
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            apiKey = prefs.getString(VIBEVOICE_API_KEY_PREF, null)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     // Saveable: a rotation used to throw away a report half typed.
@@ -242,6 +251,24 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
         // SearchScreen only attaches verticalScroll to its settings-list path; a screen that
         // supplies its own content gets a plain Column, so anything past the fold was unreachable.
         Column(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp)) {
+            // The keyboard sends the user here when the free minutes run out. Its toast is gone
+            // before the screen has settled, so the screen has to say why they are looking at it.
+            val trialOver = apiKey == null && VibeVoiceClient.isTrialSpent(context)
+            if (trialOver) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(stringResource(R.string.vibevoice_trial_over), style = MaterialTheme.typography.bodyLarge)
+                        Spacer(modifier = Modifier.size(12.dp))
+                        VibeVoiceLinkPanel { apiKey = prefs.getString(VIBEVOICE_API_KEY_PREF, null) }
+                    }
+                }
+                Spacer(modifier = Modifier.size(16.dp))
+            }
+
             Text(
                 stringResource(R.string.vibevoice_how_to_dictate),
                 style = MaterialTheme.typography.titleMedium
@@ -371,7 +398,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                         Text(stringResource(R.string.vibevoice_unlink_device))
                     }
                 }
-            } else {
+            } else if (!trialOver) { // shown at the top then
                 // One implementation of the device flow, shared with the setup wizard.
                 VibeVoiceLinkPanel { apiKey = prefs.getString(VIBEVOICE_API_KEY_PREF, null) }
             }
@@ -464,7 +491,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(stringResource(R.string.vibevoice_background_switch))
+                Text(stringResource(R.string.vibevoice_background_switch), modifier = Modifier.weight(1f).padding(end = 12.dp))
                 Switch(
                     checked = backgroundDictation,
                     onCheckedChange = {
@@ -486,7 +513,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(stringResource(R.string.vibevoice_overlay_show))
+                    Text(stringResource(R.string.vibevoice_overlay_show), modifier = Modifier.weight(1f).padding(end = 12.dp))
                     Switch(
                         checked = overlayEnabled,
                         onCheckedChange = {

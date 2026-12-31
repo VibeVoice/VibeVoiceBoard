@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.graphics.Color
+import helium314.keyboard.latin.utils.getActivity
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.vibevoice.VibeVoiceClient
@@ -254,7 +255,9 @@ internal fun openLinkInBrowser(context: android.content.Context, url: String) {
 
 internal fun bringAppToForeground(context: android.content.Context) {
     try {
-        val intent = Intent(context, SettingsActivity::class.java).apply {
+        // The keyboard opens these screens in SettingsActivity2; return to the one that is showing.
+        val target = context.getActivity()?.javaClass ?: SettingsActivity::class.java
+        val intent = Intent(context, target).apply {
             addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
