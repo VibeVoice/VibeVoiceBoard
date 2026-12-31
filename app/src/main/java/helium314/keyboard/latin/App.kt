@@ -49,13 +49,17 @@ class App : Application() {
             SupportedEmojis.load(this@App)
             ExpandableDictionaryUtils.initUpToDateDicts(this@App)
             LayoutUtilsCustom.removeMissingLayouts(this@App)
-            val packageInfo = packageManager.getPackageInfo(packageName, 0)
-            @Suppress("DEPRECATION")
-            Log.i(
-                "startup", "Starting ${applicationInfo.processName} version ${packageInfo.versionName} (${
-                    packageInfo.versionCode
-                }) on Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})"
-            )
+            // Only a log line. It must not throw: under Robolectric each failure killed a dispatcher
+            // worker, and once none were left the joinAll() above never returned.
+            runCatching {
+                val packageInfo = packageManager.getPackageInfo(packageName, 0)
+                @Suppress("DEPRECATION")
+                Log.i(
+                    "startup", "Starting ${applicationInfo.processName} version ${packageInfo.versionName} (${
+                        packageInfo.versionCode
+                    }) on Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})"
+                )
+            }
         }
     }
 

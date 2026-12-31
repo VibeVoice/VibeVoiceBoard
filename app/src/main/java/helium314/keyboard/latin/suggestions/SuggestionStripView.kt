@@ -527,7 +527,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         setToolbarButtonsActivatedStateOnPrefChange(toolbar, key)
         if (key == Settings.PREF_ALWAYS_INCOGNITO_MODE)
             GlobalScope.launch { delay(10); withContext(Dispatchers.Main) { updateKeys() } }
-        if (key == Settings.PREF_VOICE_KEY_PULSE)
+        if (key == Settings.PREF_VOICE_KEY_PULSE || key == Settings.PREF_HAS_DICTATED)
             post { updateVoiceKey() }
     }
 
@@ -767,6 +767,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private var voiceActiveMark: android.graphics.Bitmap? = null
     private var voiceActiveGlow: Drawable? = null
     private var voiceActiveKey: String? = null
+    private var badgedVoiceIcon: Drawable? = null
+    private var badgedVoiceIconKey: Int = 0
 
     private var voicePulseRunnable: Runnable? = null
     private var voicePulseTimeoutRunnable: Runnable? = null
@@ -880,7 +882,19 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             // not to its background.
             button.background = voiceActiveGlow
         } else {
-            button.setImageDrawable(KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.VOICE.name, context))
+            val icon = KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.VOICE.name, context)
+            val dictated = context.prefs().getBoolean(Settings.PREF_HAS_DICTATED, Defaults.PREF_HAS_DICTATED)
+            val drawable = if (dictated || icon == null) {
+                icon
+            } else {
+                val key = 31 * (icon.constantState?.hashCode() ?: 0) + resources.displayMetrics.densityDpi
+                if (key != badgedVoiceIconKey || badgedVoiceIcon == null) {
+                    badgedVoiceIcon = MicBadgeDrawable.of(resources, icon)
+                    badgedVoiceIconKey = key
+                }
+                badgedVoiceIcon
+            }
+            button.setImageDrawable(drawable)
             // No "pinned" highlight to preserve any more: the key is not in the toolbar and not in
             // the pinned row, it is the anchor's only child, so the plain background is always the
             // right one.
@@ -892,6 +906,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             } else {
                 button.clearColorFilter()
                 colors.setColor(button, ColorType.TOOL_BAR_KEY)
+                // The tint is a state list laid on a drawable the already activated button handed no
+                // state to (it was not stateful then), so it would draw the lighter, inactive colour.
+                button.refreshDrawableState()
             }
             button.setPadding(0, 0, 0, 0)
             button.scaleType = ImageView.ScaleType.CENTER

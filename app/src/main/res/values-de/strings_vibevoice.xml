@@ -16,9 +16,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="vibevoice_account_linking_description">Mit einem verknüpften VibeVoice-Konto kannst du direkt in der Tastatur diktieren.</string>
     <string name="vibevoice_status_linked">Status: verknüpft</string>
     <string name="vibevoice_unlink_device">Verknüpfung aufheben</string>
-    <string name="vibevoice_waiting_for_approval">Warte auf Bestätigung…</string>
     <string name="vibevoice_enter_code_in_browser">Gib diesen Code im Browser ein:</string>
-    <string name="vibevoice_polling_for_token">Warte auf Freigabe…</string>
     <string name="vibevoice_link_account">VibeVoice-Konto verknüpfen</string>
     <string name="vibevoice_linking_failed">Verknüpfen fehlgeschlagen: %s</string>
     <string name="vibevoice_failed_request_device_code">Gerätecode konnte nicht angefordert werden</string>
@@ -31,7 +29,6 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="vibevoice_mic_busy">Das Mikrofon wird von einer anderen App benutzt. Diktat beendet.</string>
     <string name="vibevoice_mic_unavailable">Das Mikrofon liefert nichts mehr. Diktat beendet.</string>
     <string name="vibevoice_transcribing">Transkribiere…</string>
-    <string name="vibevoice_transcribing_timer">Transkribiere… %s</string>
     <string name="vibevoice_waiting_for_connection">Warte auf Verbindung…</string>
     <string name="vibevoice_connection_lost">Die Verbindung ist abgerissen. Das bis dahin Erkannte wurde eingefügt.</string>
     <string name="vibevoice_hold_to_transcribe">Diktat: lang drücken</string>
@@ -114,11 +111,10 @@ SPDX-License-Identifier: GPL-3.0-only
 
     <!-- Wortmarke und Slogan bleiben englisch, siehe die Begruendung in values/strings.xml. -->
     <string name="brand_subline">Sprache zu Text, überall wo du tippst.</string>
-    <string name="setup_try_hint">Hier tippen und losdiktieren…</string>
+    <string name="setup_try_hint">Hier erscheint dein Text.</string>
     <string name="setup_mic_disclosure">Während du diktierst, wird das Gesprochene zum Transkribieren an vibevoice.net gesendet. Die Aufnahme wird gelöscht, sobald das Transkript vorliegt oder der Versuch fehlschlägt, und zu keinem anderen Zeitpunkt wird etwas gesendet.</string>
     <string name="vibevoice_mic_disclosure_title">Bevor das Mikrofon angeht</string>
-    <string name="setup_extras_overlay_preview">Das ist die Marke. Sie pulsiert mit deiner Stimme, und zum Beenden ziehst du sie auf das X.</string>
-    <string name="setup_try_skip">Überspringen</string>
+    <string name="setup_extras_overlay_preview">Nur beim Diktieren da. Auf die Ablage ziehen: stoppen und kopieren. Auf das X: Ungetipptes verwerfen.</string>
     <string name="vibevoice_trial_over">Deine Gratis-Minuten sind aufgebraucht. Verknüpf ein VibeVoice-Konto, um weiter zu diktieren – 30 Minuten im Monat, kostenlos.</string>
     <string name="setup_step1_turn_on">"Einschalten"</string>
     <string name="setup_step1_turn_on_instruction">"Aktiviere %s in den Systemeinstellungen und wähle es als deine Tastatur aus."</string>
@@ -126,29 +122,22 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_step1_tick_enable">"%s aktivieren"</string>
     <string name="setup_step1_tick_select">Als Tastatur auswählen</string>
     <string name="setup_step1_action_switch">"Zu %s wechseln"</string>
-    <string name="setup_try_phase_a_title">"Deine Tastatur ist bereit."</string>
-    <string name="setup_try_phase_a_instruction">Tippe etwas.</string>
-    <string name="setup_try_phase_b_title">Schön.</string>
-    <string name="setup_try_phase_b_instruction">Jetzt die andere Hälfte – lass sie dich hören.</string>
     <string name="setup_try_phase_c_title">Tippe auf die Marke und sag etwas.</string>
-    <string name="setup_try_phase_c_instruction">Tippe oben rechts auf das V oder halte die Leertaste gedrückt.</string>
+    <string name="setup_try_phase_c_instruction">Tippe oben rechts auf das V, sprich und tippe noch einmal darauf. Oder starte mit langem Druck auf die Leertaste und stoppe mit einem Tipp.</string>
     <string name="setup_try_trial_connecting">Kostenlose Testminuten werden eingerichtet…</string>
     <string name="setup_try_trial_retry">VibeVoice nicht erreichbar. Zum Wiederholen tippen.</string>
     <string name="setup_minutes_title">"Deine Minuten"</string>
     <string name="setup_minutes_instruction">"Diese ersten 10 Minuten gehen auf uns – ganz ohne Konto.\n\nDanach gibt dir ein kostenloses Konto 30 Minuten im Monat. Pro kostet 3 € für 180."</string>
     <string name="setup_link_later_equal">Später</string>
-    <string name="setup_floating_mark_title">"Die schwebende Marke"</string>
-    <string name="setup_floating_mark_instruction">Das Diktat läuft weiter, wenn die Tastatur zugeht. Die Marke pulsiert mit deiner Stimme, und zum Beenden ziehst du sie auf das X.</string>
-    <string name="setup_overlay_enable">Aktivieren</string>
+    <string name="setup_floating_mark_title">Überall weiterreden</string>
+    <string name="setup_floating_mark_instruction">Diktat starten, App wechseln oder Tastatur schließen und weiterreden. Getippt wird, wo du die Tastatur wieder öffnest.</string>
+    <string name="setup_overlay_enable">Einschalten</string>
     <string name="setup_overlay_not_now">Jetzt nicht</string>
-    <string name="setup_overlay_guard_message">Ohne dies endet das Diktat, sobald die Tastatur schließt.</string>
-    <string name="setup_overlay_guard_keep_off">Auslassen</string>
-    <string name="setup_overlay_guard_turn_on">Aktivieren</string>
     <string name="setup_language_title">Deine Sprache</string>
     <string name="setup_language_instruction">Wähle die Sprache, in der du tippst. Du kannst sie später in den Einstellungen ändern.</string>
     <string name="setup_prev_question">Kommst du von einer anderen Tastatur?</string>
-    <string name="setup_prev_other">Von einer anderen</string>
-    <string name="setup_prev_first">Das ist meine erste</string>
+    <string name="setup_prev_other">Andere</string>
+    <string name="setup_prev_first">Keine</string>
     <string name="setup_lang_chip_main">Haupt: %s</string>
     <string name="setup_lang_chip_second">Zweite: %s</string>
     <string name="setup_lang_none">Keine</string>
@@ -160,9 +149,9 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_style_instruction">Probiere unten die Tastatur aus. Was du hier änderst, gilt sofort.</string>
     <string name="setup_style_label">Stil</string>
     <string name="setup_style_own">VibeVoice</string>
-    <string name="setup_style_gboard">Google-Stil</string>
-    <string name="setup_style_samsung">Samsung-Stil</string>
-    <string name="setup_style_hint">Hier tippen, um die Tastatur auszuprobieren…</string>
+    <string name="setup_style_gboard">Google</string>
+    <string name="setup_style_samsung">Samsung</string>
+    <string name="setup_style_hint">Tastatur hier testen…</string>
     <string name="setup_vibrate_switch">Beim Tippen vibrieren</string>
     <!-- "VibeVoice typing" is the feature's name, not a description, so it stays as it is. The
          slogan on the last setup page is the brand's own wording and stays English for the same
@@ -174,7 +163,7 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="vibevoice_tail_missing">Nach dem Beenden kam keine Antwort vom Server. Die letzten Worte fehlen womöglich.</string>
     <string name="vibevoice_server_unavailable">Der VibeVoice-Server war nicht erreichbar, deshalb wurde nichts transkribiert. Bitte versuch es gleich noch einmal.</string>
     <string name="vibevoice_mic_silent">Dein Mikrofon hat nur Stille geliefert. Vielleicht nutzt es gerade eine andere App.</string>
-    <string name="vibevoice_nothing_recognized">Für %1$d Sekunden Aufnahme kam kein Text zurück. Bitte noch einmal versuchen.</string>
+    <string name="vibevoice_nothing_recognized">Nichts verstanden. Tippe auf das V und versuch es noch einmal.</string>
     <string name="vibevoice_copied">Diktat in die Zwischenablage kopiert</string>
     <string name="vibevoice_commit_lost">Die App hat dein Diktat nicht übernommen. Es liegt in der Zwischenablage.</string>
     <string name="vibevoice_overlay_description">Diktat läuft. Doppeltippen beendet es und kopiert es.</string>
@@ -211,4 +200,23 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="switcher_entry_summary">Stil und Sprachen übernehmen</string>
     <string name="switcher_settings_title">Von einer anderen Tastatur wechseln?</string>
     <string name="switcher_settings_summary">Layout anpassen und Sprachen einrichten</string>
+    <string name="setup_mic_denied">Ohne Mikrofon keine Spracheingabe. Tippen geht weiterhin. Du kannst es später erlauben.</string>
+    <string name="vibevoice_listening_timer">Zum Stoppen tippen · %s</string>
+    <string name="vibevoice_mic_continue">Weiter</string>
+    <string name="vibevoice_mic_on">Mikrofon an. Tippe auf das V, um zu beginnen.</string>
+    <string name="setup_step1_android_warning">Android warnt, dass eine Tastatur mitlesen kann, was du tippst. Diese Warnung kommt bei jeder Tastatur.</string>
+    <string name="setup_done_how">In jeder App: Leertaste lange drücken, sprechen, dann zum Stoppen tippen.</string>
+    <string name="setup_done_mic_off">Die Spracheingabe ist noch aus.</string>
+    <string name="vibevoice_how_to_dictate">So diktierst du: Leertaste lange drücken oder auf das V tippen. Zum Stoppen noch einmal tippen.</string>
+    <string name="vibevoice_mic_status_on">Mikrofon: erlaubt</string>
+    <string name="vibevoice_mic_status_off">Mikrofon: nicht erlaubt</string>
+    <string name="vibevoice_run_setup_again">Einrichtung erneut ausführen</string>
+    <string name="vibevoice_waiting_for_browser">Warte auf deine Bestätigung im Browser…</string>
+    <string name="vibevoice_open_page_again">Seite erneut öffnen</string>
+    <string name="vibevoice_opening_browser">Browser wird geöffnet…</string>
+    <string name="vibevoice_advanced_appearance">Erweiterte Darstellung</string>
+    <string name="setup_optional">Optional</string>
+    <string name="setup_try_mic_title">Lass sie dich hören.</string>
+    <string name="setup_try_mic_instruction">Für die Spracheingabe braucht es das Mikrofon.</string>
+    <string name="setup_try_skip_practice">Übung überspringen</string>
 </resources>

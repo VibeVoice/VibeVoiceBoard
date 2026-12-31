@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +58,10 @@ import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import androidx.compose.material3.HorizontalDivider
 import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.getActivity
+import helium314.keyboard.settings.SettingsActivity
+import helium314.keyboard.settings.askForMic
+import helium314.keyboard.settings.rememberMicAllowed
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.vibevoice.VibeVoiceClient
@@ -117,6 +122,7 @@ private fun CollapsibleSection(
 @Composable
 fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
     val context = LocalContext.current
+    val micAllowed = rememberMicAllowed()
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { VibeVoiceClient.vibeVoicePrefs(context) }
 
@@ -235,7 +241,33 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
     ) {
         // SearchScreen only attaches verticalScroll to its settings-list path; a screen that
         // supplies its own content gets a plain Column, so anything past the fold was unreachable.
-        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp)) {
+            Text(
+                stringResource(R.string.vibevoice_how_to_dictate),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(
+                stringResource(if (micAllowed) R.string.vibevoice_mic_status_on else R.string.vibevoice_mic_status_off),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (micAllowed) Color.Unspecified else MaterialTheme.colorScheme.error
+            )
+            if (!micAllowed) {
+                Button(onClick = { askForMic(context) }) {
+                    Text(stringResource(R.string.setup_mic_grant))
+                }
+            }
+            Text(
+                stringResource(R.string.vibevoice_run_setup_again),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { (context.getActivity() as? SettingsActivity)?.openSetupWizard() }
+                    .padding(vertical = 14.dp)
+            )
+            HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp))
+
             Text(
                 stringResource(R.string.vibevoice_account_linking_description),
                 style = MaterialTheme.typography.bodyMedium
@@ -521,10 +553,12 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 20.dp))
 
+            CollapsibleSection(title = stringResource(R.string.vibevoice_advanced_appearance)) {
+
             CollapsibleSection(
                 title = stringResource(R.string.vibevoice_glow_title),
                 subtitle = stringResource(R.string.vibevoice_glow_desc),
-                initiallyOpen = true
+                initiallyOpen = false
             ) {
                 SliderPreference(
                     name = stringResource(R.string.vibevoice_glow_size),
@@ -547,7 +581,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
             CollapsibleSection(
                 title = stringResource(R.string.vibevoice_overlay_tuning_title),
                 subtitle = stringResource(R.string.vibevoice_overlay_tuning_desc),
-                initiallyOpen = true
+                initiallyOpen = false
             ) {
                 // Read once per session in VoiceOverlay.show, like the wave tuning: a change takes
                 // effect the next time the mark appears.
@@ -614,7 +648,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
             CollapsibleSection(
                 title = stringResource(R.string.vibevoice_waves_title),
                 subtitle = stringResource(R.string.vibevoice_waves_desc),
-                initiallyOpen = true
+                initiallyOpen = false
             ) {
             // VoiceWaveView reads these once per dictation session, in start(), so a change takes
             // effect at the next session rather than under a moving slider -- reading them per frame
@@ -697,6 +731,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                 range = 0f..4f,
                 description = { String.format(Locale.US, "%.2fx", it) }
             ) { }
+            }
             }
             }
         }

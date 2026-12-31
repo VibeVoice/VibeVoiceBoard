@@ -19,6 +19,7 @@ import android.view.ViewGroup.MarginLayoutParams
 import android.view.animation.AnimationUtils
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.Toast
 import androidx.core.view.isGone
@@ -141,7 +142,9 @@ class KeyboardSwitcher private constructor() {
 
         updateKeyboardThemeAndContextThemeWrapper(displayContext, getKeyboardTheme(displayContext))
         val inputView = InputViewBinding.inflate(LayoutInflater.from(themeContext))
+        hideVoiceBanner() // of the previous input view
         this.inputView = inputView
+        inputView.voiceBanner.setOnClickListener { hideVoiceBanner() }
         emojiPalettes = null
         clipboardHistory = null
         inputView.wrapperView.keyboardActionListener = latinIME.mKeyboardActionListener
@@ -440,6 +443,72 @@ class KeyboardSwitcher private constructor() {
         }, timeMillis.toLong())
     }
 
+    /**
+     * Shows a dictation message inside the keyboard for a few seconds; a tap dismisses it. A message
+     * arriving while another is still up is added below it, so neither is lost.
+     *
+     * @return false if no keyboard is on screen to carry it
+     */
+    fun showVoiceBanner(text: CharSequence): Boolean {
+        val banner = inputView?.voiceBanner ?: return false
+        if (!::latinIME.isInitialized || !latinIME.isInputViewShown) return false
+        val shown = banner.text
+        banner.text = if (banner.visibility != View.GONE && !shown.toString().contains(text)) "$shown\n$text" else text
+        banner.visibility = View.VISIBLE
+        placeVoiceBanner()
+        banner.removeCallbacks(hideVoiceBannerRunnable)
+        banner.postDelayed(hideVoiceBannerRunnable, VOICE_BANNER_MILLIS)
+        return true
+    }
+
+    /**
+     * Centres the banner over the keys. The input view is as tall as the whole window, so centring it
+     * in there would put it over the app instead, where it would not take the dismissing tap either.
+     */
+    private fun placeVoiceBanner() {
+        val inputView = inputView ?: return
+        val banner = inputView.voiceBanner
+        val wrapper = inputView.wrapperView
+        if (wrapper.height == 0) {
+            wrapper.removeOnLayoutChangeListener(voiceBannerLayoutListener)
+            wrapper.addOnLayoutChangeListener(voiceBannerLayoutListener)
+            banner.visibility = View.INVISIBLE
+            return
+        }
+        wrapper.removeOnLayoutChangeListener(voiceBannerLayoutListener)
+        val keys = IntArray(2)
+        val root = IntArray(2)
+        wrapper.getLocationInWindow(keys)
+        inputView.root.getLocationInWindow(root)
+        val params = banner.layoutParams as FrameLayout.LayoutParams
+        banner.measure(
+            View.MeasureSpec.makeMeasureSpec(wrapper.width - params.leftMargin - params.rightMargin, View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        params.topMargin = keys[1] - root[1] + maxOf(0, (wrapper.height - banner.measuredHeight) / 2)
+        banner.layoutParams = params
+        if (banner.visibility == View.INVISIBLE) banner.visibility = View.VISIBLE
+    }
+
+    private val voiceBannerLayoutListener = object : View.OnLayoutChangeListener {
+        override fun onLayoutChange(v: View, left: Int, top: Int, right: Int, bottom: Int,
+                                    oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int) {
+            v.removeOnLayoutChangeListener(this)
+            val banner = inputView?.voiceBanner ?: return
+            if (banner.visibility != View.GONE) placeVoiceBanner()
+        }
+    }
+
+    private val hideVoiceBannerRunnable = Runnable { hideVoiceBanner() }
+
+    private fun hideVoiceBanner() {
+        val inputView = inputView ?: return
+        inputView.wrapperView.removeOnLayoutChangeListener(voiceBannerLayoutListener)
+        inputView.voiceBanner.removeCallbacks(hideVoiceBannerRunnable)
+        inputView.voiceBanner.visibility = View.GONE
+    }
+
     fun setBackgroundGatheringIndicator(enabled: Boolean, hasData: Boolean, saving: Boolean) {
         val backgroundGatheringIndicator = inputView?.mainKeyboardFrame?.backgroundGatheringIndicator ?: return
         backgroundGatheringIndicator.isVisible = enabled
@@ -472,6 +541,7 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun deallocateMemory() {
+        hideVoiceBanner()
         val inputView = inputView ?: return
         inputView.keyboardView.cancelAllOngoingEvents()
         inputView.keyboardView.deallocateMemory()
@@ -694,6 +764,7 @@ class KeyboardSwitcher private constructor() {
     companion object {
         private val TAG = KeyboardSwitcher::class.java.simpleName
         private const val EXTENDED_TOUCHABLE_REGION_HEIGHT = 100
+        private const val VOICE_BANNER_MILLIS = 6000L
 
         @SuppressLint("StaticFieldLeak") // todo: actually we would want the instance to go down with LatinIME
         private val instance = KeyboardSwitcher()

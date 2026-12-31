@@ -46,7 +46,7 @@ object Defaults {
     private const val DEFAULT_SIZE_SCALE = 1.0f // 100%
     const val PREF_THEME_STYLE = KeyboardTheme.STYLE_MATERIAL
     fun PREF_ICON_STYLE(prefs: SharedPreferences) = prefs.getString(Settings.PREF_THEME_STYLE, PREF_THEME_STYLE)!!
-    const val PREF_ACCENT_SHIFTED_ICON = false
+    const val PREF_ACCENT_SHIFTED_ICON = true // upstream: false; VibeVoice has always shown the active shift in the accent
     const val PREF_THEME_COLORS = KeyboardTheme.THEME_LIGHT
     const val PREF_THEME_COLORS_NIGHT = KeyboardTheme.THEME_DARK
     const val PREF_DRAW_KEYS = false
@@ -109,6 +109,9 @@ object Defaults {
     const val PREF_VOICE_BACKGROUND = false
     const val PREF_VOICE_KEY_PULSE = false
     const val PREF_HAS_DICTATED = false
+    const val PREF_SETUP_STARTED = false
+    const val PREF_SETUP_FINISHED = false
+    const val PREF_SETUP_STEP = 0
     const val PREF_SETUP_WIZARD_ACTIVE = false
     // On by default: a session running without the keyboard needs something on screen saying so,
     // and this is the part of that a user can actually see without pulling the shade down.

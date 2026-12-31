@@ -50,8 +50,8 @@ So you've been doing what everybody does: dictating in VibeVoice, typing everywh
 
 ### VibeVoice Keyboard
 
-The same engine you already use, in the keyboard slot. Tap the mark or hold the space bar, say what
-you mean, and it lands in whatever field you were already in.
+The same engine you already use, in the keyboard slot. Tap the mark, say what you mean, tap it
+again, and it lands in whatever field you were already in.
 
 It's a keyboard first. Everything else about typing works exactly as before, offline, with no
 account.

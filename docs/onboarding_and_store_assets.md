@@ -109,7 +109,7 @@ mache.
 | `03-widget-on-black.txt` | Das schwebende Widget vor schwarzem Screen — Rohmaterial zum Freistellen |
 | `04-widget-stage.txt` | Der Hintergrund-Screenshot **ohne** Textfeld, auf den das Widget montiert wird |
 | `05-punctuation-proof.txt` | Diktierter Absatz mit Kommas, Punkten, Fragezeichen — der Beweis im Bild |
-| `06-gesture-recording.txt` | Die Bildschirmaufnahme der beiden Auslöser (Logo-Tipp, Leertaste halten) |
+| `06-gesture-recording.txt` | Die Bildschirmaufnahme der beiden Auslöser (Logo-Tipp, Leertaste lang drücken) |
 | `07-wizard-hero.txt` | Screenshot des neuen ersten Wizard-Screens, sobald Teil 3 gebaut ist |
 
 Jeder Brief enthält: Zweck, Gerät/Orientierung, was im Bild sein muss, was **nicht** im Bild sein

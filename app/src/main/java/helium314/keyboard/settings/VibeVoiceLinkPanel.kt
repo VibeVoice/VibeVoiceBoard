@@ -12,6 +12,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +94,7 @@ fun VibeVoiceLinkPanel(
     // was never exchanged for a key and the user came back to a fresh "Link account" button.
     var userCode by rememberSaveable { mutableStateOf<String?>(null) }
     var deviceCode by rememberSaveable { mutableStateOf<String?>(null) }
+    var approvalUrl by rememberSaveable { mutableStateOf<String?>(null) }
     var interval by rememberSaveable { mutableIntStateOf(5) }
     var expiresAt by rememberSaveable { mutableLongStateOf(0L) }
     var isLoading by remember { mutableStateOf(false) }
@@ -128,10 +130,19 @@ fun VibeVoiceLinkPanel(
         }
     }
 
-    // Back from a recreation with a code still outstanding: carry on where the old composition stopped.
-    LaunchedEffect(Unit) {
+    // Keyed on the code, so that one loop polls for it: it carries on after a recreation and Cancel,
+    // which clears the code, ends it.
+    LaunchedEffect(deviceCode) {
         val code = deviceCode ?: return@LaunchedEffect
         if (userCode != null) poll(code)
+    }
+
+    fun openApprovalPage(url: String): Boolean = try {
+        openLinkInBrowser(context, url)
+        true
+    } catch (_: android.content.ActivityNotFoundException) {
+        errorMessage = context.getString(R.string.vibevoice_no_browser)
+        false
     }
 
     fun startLinking() {
@@ -162,17 +173,14 @@ fun VibeVoiceLinkPanel(
             // pollForToken keeps returning null -- offline, or the user never finishes in the browser.
             expiresAt = System.currentTimeMillis() + res.optInt("expires_in", 600).coerceAtLeast(30) * 1000L
 
-            try {
-                openLinkInBrowser(context, "$uri?code=$code")
-            } catch (_: android.content.ActivityNotFoundException) {
-                // Nothing can approve the code without a browser, so polling for ten minutes would
-                // only hide the message behind a spinner.
-                errorMessage = context.getString(R.string.vibevoice_no_browser)
+            // Nothing can approve the code without a browser, so polling for ten minutes would
+            // only hide the message behind a spinner.
+            if (!openApprovalPage("$uri?code=$code")) {
                 userCode = null
                 return@launch
             }
+            approvalUrl = "$uri?code=$code"
             deviceCode = newDeviceCode
-            poll(newDeviceCode)
         }
     }
 
@@ -181,12 +189,19 @@ fun VibeVoiceLinkPanel(
     Column(modifier = modifier.fillMaxWidth()) {
         if (userCode != null) {
             Column(modifier = cardModifier.fillMaxWidth()) {
-                Text(
-                    stringResource(R.string.vibevoice_waiting_for_approval),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = textColor
-                )
-                Spacer(modifier = Modifier.size(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = progressColor
+                    )
+                    Spacer(modifier = Modifier.size(12.dp))
+                    Text(
+                        stringResource(R.string.vibevoice_waiting_for_browser),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = textColor
+                    )
+                }
+                Spacer(modifier = Modifier.size(12.dp))
                 Text(
                     stringResource(R.string.vibevoice_enter_code_in_browser),
                     style = MaterialTheme.typography.bodyMedium,
@@ -197,18 +212,14 @@ fun VibeVoiceLinkPanel(
                     style = MaterialTheme.typography.headlineMedium,
                     color = codeColor
                 )
-                Spacer(modifier = Modifier.size(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = progressColor
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        stringResource(R.string.vibevoice_polling_for_token),
-                        color = textColor
-                    )
+                Spacer(modifier = Modifier.size(8.dp))
+                TextButton(onClick = { approvalUrl?.let { openApprovalPage(it) } }) {
+                    Text(stringResource(R.string.vibevoice_open_page_again), color = codeColor)
                 }
+                TextButton(onClick = { userCode = null; deviceCode = null }) {
+                    Text(stringResource(android.R.string.cancel), color = codeColor)
+                }
+                errorMessage?.let { Text(it, color = errorColor, style = MaterialTheme.typography.bodyMedium) }
             }
         } else {
             trigger(!isLoading, isLoading) { startLinking() }

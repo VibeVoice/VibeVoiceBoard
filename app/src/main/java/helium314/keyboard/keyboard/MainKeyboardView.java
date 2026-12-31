@@ -996,16 +996,18 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         final String spaceText;
         final LatinIME latinIME = KeyboardSwitcher.getInstance().getLatinIME();
         if (latinIME != null && latinIME.isRecordingVoice()) {
-            // Counting up, because "Transcribing…" on its own says nothing about whether anything
+            // Counting up, because a label on its own says nothing about whether anything
             // is still happening -- a stalled session and a working one look identical.
             if (latinIME.isVoiceLinkDegraded()) {
                 // The timer would keep counting up through a tunnel and say that everything is
                 // fine. It is not: nothing is reaching the server. The session is still recording,
                 // so this is a status and not an error, and it goes away by itself.
                 spaceText = getContext().getString(R.string.vibevoice_waiting_for_connection);
+            } else if (latinIME.isStoppingVoice()) {
+                spaceText = getContext().getString(R.string.vibevoice_transcribing);
             } else {
                 final long seconds = latinIME.getVoiceElapsedSeconds();
-                spaceText = getContext().getString(R.string.vibevoice_transcribing_timer,
+                spaceText = getContext().getString(R.string.vibevoice_listening_timer,
                         String.format(java.util.Locale.US, "%d:%02d", seconds / 60, seconds % 60));
             }
         } else {
@@ -1035,6 +1037,13 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             final float textWidth = TypefaceUtils.getStringWidth(spaceText, paint);
             paint.setTextScaleX(Math.max(MINIMUM_XSCALE_OF_LANGUAGE_NAME,
                     (width - mLanguageOnSpacebarHorizontalMargin * 2) / textWidth));
+        }
+        // Squeezing stops at MINIMUM_XSCALE_OF_LANGUAGE_NAME, so a long label on a narrow phone would
+        // still run past the bar. Shrink it instead. The text size is set anew on every draw.
+        final float labelWidth = TypefaceUtils.getStringWidth(spaceText, paint);
+        final float maxLabelWidth = width * 0.9f;
+        if (labelWidth > maxLabelWidth) {
+            paint.setTextSize(paint.getTextSize() * maxLabelWidth / labelWidth);
         }
         canvas.drawText(spaceText, width / 2f, baseline - descent, paint);
         paint.clearShadowLayer();

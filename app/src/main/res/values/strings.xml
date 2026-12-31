@@ -75,7 +75,7 @@
     <string name="vibevoice_tail_missing">No reply from the server after you stopped. The last words may be missing.</string>
     <string name="vibevoice_server_unavailable">The VibeVoice server was not reachable, so nothing was transcribed. Please try again in a moment.</string>
     <string name="vibevoice_mic_silent">Your microphone delivered only silence. Another app may be using it.</string>
-    <string name="vibevoice_nothing_recognized">No text came back for %1$d seconds of recording. Please try again.</string>
+    <string name="vibevoice_nothing_recognized">Didn\'t catch anything. Tap the V and try again.</string>
     <string name="vibevoice_copied">Dictation copied to the clipboard</string>
     <string name="vibevoice_commit_lost">The app did not keep your dictation. It is on the clipboard.</string>
     <string name="vibevoice_overlay_description">Dictation running. Double tap to stop and copy it.</string>
@@ -88,11 +88,9 @@
     <!-- Button text for unlinking the current VibeVoice account -->
     <string name="vibevoice_unlink_device">Unlink Device</string>
     <!-- Status text while waiting for browser approval -->
-    <string name="vibevoice_waiting_for_approval">Waiting for approval…</string>
     <!-- Prompt instructing user to enter their code in browser -->
     <string name="vibevoice_enter_code_in_browser">Please enter the code in your browser:</string>
     <!-- Status text shown while polling for the device token -->
-    <string name="vibevoice_polling_for_token">Polling for token…</string>
     <!-- Button text to start VibeVoice account linking -->
     <string name="vibevoice_link_account">Link VibeVoice Account</string>
     <!-- Error message shown when linking fails for a returned API error -->
@@ -154,13 +152,12 @@
     <!-- Spacebar text shown while VibeVoice transcription is active -->
     <string name="vibevoice_transcribing">Transcribing…</string>
     <!-- On the space bar while a session runs. %s is the elapsed time, m:ss. -->
-    <string name="vibevoice_transcribing_timer">Transcribing… %s</string>
     <!-- Shown on the space bar while the link is too poor to stream into. Not an error: the
          session is still recording, and this disappears when the connection comes back. -->
     <string name="vibevoice_waiting_for_connection">Waiting for connection…</string>
     <!-- Shown when an outage lasted longer than the buffered audio could survive. -->
     <string name="vibevoice_connection_lost">The connection dropped. What was transcribed up to that point has been inserted.</string>
-    <string name="vibevoice_hold_to_transcribe">Hold to dictate</string>
+    <string name="vibevoice_hold_to_transcribe">Long-press to dictate</string>
     <string name="privacy_policy">Privacy Policy</string>
     <!-- Bug reporting strings -->
     <string name="vibevoice_report_bug_title">Report a Bug</string>
@@ -784,14 +781,13 @@ language, hence "No language". -->
     <string name="brand_slogan_line2" translatable="false">Start speaking.</string>
     <string name="brand_subline">Speech to text for everywhere you type.</string>
 
-    <string name="setup_try_hint">Tap here, then start dictating…</string>
+    <string name="setup_try_hint">Your words appear here.</string>
     <!-- Prominent disclosure. Play requires this to be visible in the foreground, before the
          first microphone access, and not only in the privacy policy. It sits on the step that
          asks for the permission, above the button that asks. -->
     <string name="setup_mic_disclosure">While you dictate, what you say is sent to vibevoice.net to be transcribed. The recording is deleted as soon as the transcript exists or the attempt fails, and nothing is sent at any other time.</string>
     <string name="vibevoice_mic_disclosure_title">Before the microphone</string>
-    <string name="setup_extras_overlay_preview">This is the mark. It stays on top of other apps while you talk.</string>
-    <string name="setup_try_skip">Skip this</string>
+    <string name="setup_extras_overlay_preview">Only there while you dictate. Drag it to the clipboard to stop and copy, or to the X to stop and drop untyped text.</string>
 
     <!-- Shown when the free trial minutes have been spent. Not an error: an invitation. -->
     <string name="vibevoice_trial_over">Your free minutes are used up. Link a VibeVoice account to keep dictating — 30 minutes a month, no cost.</string>
@@ -804,26 +800,19 @@ language, hence "No language". -->
     <string name="setup_step1_tick_select">Select it as your keyboard</string>
     <string name="setup_step1_action_switch">"Switch to %s"</string>
 
-    <string name="setup_try_phase_a_title">"Your keyboard is ready."</string>
-    <string name="setup_try_phase_a_instruction">Type something.</string>
-    <string name="setup_try_phase_b_title">Nice.</string>
-    <string name="setup_try_phase_b_instruction">Now the other half — let it hear you.</string>
     <string name="setup_try_phase_c_title">Tap the mark and say something.</string>
-    <string name="setup_try_phase_c_instruction">Tap the V at the top right of the keyboard, or hold the space bar.</string>
+    <string name="setup_try_phase_c_instruction">Tap the V at the top right of the keyboard, speak, and tap it again. Or long-press the space bar to start and tap it to stop.</string>
     <string name="setup_try_trial_connecting">Setting up your free trial minutes…</string>
     <string name="setup_try_trial_retry">Couldn’t connect to VibeVoice. Tap to retry.</string>
 
     <string name="setup_minutes_title">"Your minutes"</string>
-    <string name="setup_minutes_instruction">"These first 10 minutes are on us — no account needed.\n\nAfter that, a free account gives you 30 minutes a month. Pro is €3 for 180."</string>
+    <string name="setup_minutes_instruction">"These first 10 minutes are on us — no account needed.\n\nAfter that, a free account gives you 30 minutes a month. Pro is €3 for 180 minutes."</string>
     <string name="setup_link_later_equal">Later</string>
 
-    <string name="setup_floating_mark_title">"The floating mark"</string>
-    <string name="setup_floating_mark_instruction">Dictation keeps going after the keyboard closes. The mark pulses with your voice, and you drag it onto the X to stop.</string>
-    <string name="setup_overlay_enable">Enable</string>
+    <string name="setup_floating_mark_title">Keep talking in other apps</string>
+    <string name="setup_floating_mark_instruction">Start dictating, then switch apps or close the keyboard and keep talking. The words are typed where you next open the keyboard.</string>
+    <string name="setup_overlay_enable">Turn on</string>
     <string name="setup_overlay_not_now">Not now</string>
-    <string name="setup_overlay_guard_message">Without this, dictation stops when the keyboard closes.</string>
-    <string name="setup_overlay_guard_keep_off">Keep it off</string>
-    <string name="setup_overlay_guard_turn_on">Turn it on</string>
 
     <!-- Language step: one step for the previous keyboard and the typing languages. -->
     <string name="setup_language_title">Your language</string>
@@ -831,8 +820,8 @@ language, hence "No language". -->
     <string name="setup_prev_question">Coming from another keyboard?</string>
     <string name="setup_keyboard_gboard" translatable="false">Gboard</string>
     <string name="setup_keyboard_samsung" translatable="false">Samsung</string>
-    <string name="setup_prev_other">Something else</string>
-    <string name="setup_prev_first">This is my first</string>
+    <string name="setup_prev_other">Other</string>
+    <string name="setup_prev_first">None</string>
     <!-- The two language slots as one-line chips; the value is a language name or "None". -->
     <string name="setup_lang_chip_main">Main: %s</string>
     <string name="setup_lang_chip_second">Second: %s</string>
@@ -847,8 +836,8 @@ language, hence "No language". -->
     <string name="setup_style_instruction">Try the keyboard below. What you change here applies right away.</string>
     <string name="setup_style_label">Style</string>
     <string name="setup_style_own">VibeVoice</string>
-    <string name="setup_style_gboard">Google style</string>
-    <string name="setup_style_samsung">Samsung style</string>
+    <string name="setup_style_gboard">Google</string>
+    <string name="setup_style_samsung">Samsung</string>
     <string name="setup_style_hint">Type here to try the keyboard…</string>
     <string name="setup_vibrate_switch">Vibrate when typing</string>
 
@@ -1552,4 +1541,23 @@ New dictionary:
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
+    <string name="setup_mic_denied">No microphone, no voice typing. Typing still works. You can allow it later.</string>
+    <string name="vibevoice_listening_timer">Tap to stop · %s</string>
+    <string name="vibevoice_mic_continue">Continue</string>
+    <string name="vibevoice_mic_on">Microphone on. Tap the V to start.</string>
+    <string name="setup_step1_android_warning">Android will warn that a keyboard can read what you type. It shows this for every keyboard.</string>
+    <string name="setup_done_how">In any app: long-press the space bar, speak, then tap to stop.</string>
+    <string name="setup_done_mic_off">Voice typing is still off.</string>
+    <string name="vibevoice_how_to_dictate">How to dictate: long-press the space bar, or tap the V. Tap again to stop.</string>
+    <string name="vibevoice_mic_status_on">Microphone: allowed</string>
+    <string name="vibevoice_mic_status_off">Microphone: not allowed</string>
+    <string name="vibevoice_run_setup_again">Run setup again</string>
+    <string name="vibevoice_waiting_for_browser">Waiting for you to confirm in the browser…</string>
+    <string name="vibevoice_open_page_again">Open page again</string>
+    <string name="vibevoice_opening_browser">Opening the browser…</string>
+    <string name="vibevoice_advanced_appearance">Advanced appearance</string>
+    <string name="setup_optional">Optional</string>
+    <string name="setup_try_mic_title">Let it hear you.</string>
+    <string name="setup_try_mic_instruction">Voice typing needs the microphone.</string>
+    <string name="setup_try_skip_practice">Skip practice</string>
 </resources>

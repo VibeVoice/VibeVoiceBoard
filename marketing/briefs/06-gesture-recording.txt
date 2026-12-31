@@ -21,10 +21,10 @@ Zwei Sequenzen, nacheinander in derselben Aufnahme:
 4. Die Wellen gehen an, ein Satz wird gesprochen, Text erscheint.
 5. Nochmal aufs V tippen, es endet.
 
-**Sequenz B — die Leertaste halten.**
+**Sequenz B — Leertaste lang drücken.**
 1. Wieder Ruhe, Tastatur sichtbar.
 2. Leertaste lang drücken, bis das Diktat startet.
-3. Loslassen und weitersprechen — das ist die Stelle, die niemand von allein errät.
+3. Finger weg und dann sprechen — das ist die Stelle, die niemand von allein errät.
 4. Leertaste antippen, es endet.
 
 Zwischen A und B zwei Sekunden Pause lassen, damit ich sauber schneiden kann.

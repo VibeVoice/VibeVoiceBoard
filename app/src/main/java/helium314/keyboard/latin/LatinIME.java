@@ -1009,6 +1009,7 @@ public class LatinIME extends InputMethodService implements
         }
 
         // A field again, and a session may have been talking into nothing while there was none.
+        confirmMicGranted();
         if (mIsRecordingVoice) {
             VibeVoiceDebugLogger.log("onStartInputView while dictating, restarting=" + restarting
                     + " (" + voiceFieldState() + ")");
@@ -1053,6 +1054,7 @@ public class LatinIME extends InputMethodService implements
         // end of a session, or it would sit over the keyboard that replaced it.
         VoiceOverlay.hide(this);
         syncVoiceWaves();
+        confirmMicGranted();
     }
 
     @Override
@@ -1540,6 +1542,30 @@ public class LatinIME extends InputMethodService implements
     private volatile boolean mVoiceLinkDegraded = false;
 
     /** Whether the link is currently too poor to stream into. Read by the space bar. */
+    /** Stopped by the user, the last words still on their way. */
+    public boolean isStoppingVoice() {
+        return mIsStoppingVoice;
+    }
+
+    private void redrawSpaceKey() {
+        final MainKeyboardView view = mKeyboardSwitcher == null ? null : mKeyboardSwitcher.getMainKeyboardView();
+        if (view != null) view.invalidateSpaceKey();
+    }
+
+    /** Says that the permission asked for from the voice key is there now, once the keyboard is back. */
+    private void confirmMicGranted() {
+        mUiHandler.post(() -> {
+            final long grantedAt = PermissionActivity.getMicGrantedAt();
+            if (grantedAt == 0L) return;
+            final boolean stale = android.os.SystemClock.elapsedRealtime() - grantedAt > MIC_GRANTED_MESSAGE_WINDOW_MS;
+            if (stale || mKeyboardSwitcher.showVoiceBanner(getString(R.string.vibevoice_mic_on))) {
+                PermissionActivity.setMicGrantedAt(0L);
+            }
+        });
+    }
+
+    private static final long MIC_GRANTED_MESSAGE_WINDOW_MS = 60_000L;
+
     public boolean isVoiceLinkDegraded() {
         return mVoiceLinkDegraded;
     }
@@ -1656,6 +1682,7 @@ public class LatinIME extends InputMethodService implements
                     android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
                 android.content.Intent intent = new android.content.Intent(this, PermissionActivity.class);
                 intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                intent.putExtra(PermissionActivity.EXTRA_FROM_KEYBOARD, true);
                 startActivity(intent);
                 return;
             }
@@ -1669,6 +1696,7 @@ public class LatinIME extends InputMethodService implements
                 mIsStoppingVoice = true;
                 VoiceSessionService.showFinishing();
                 mVibeVoiceClient.stopStreaming();
+                redrawSpaceKey();
                 return;
             }
 
@@ -1677,8 +1705,7 @@ public class LatinIME extends InputMethodService implements
             final EditorInfo field = getCurrentInputEditorInfo();
             if ((field != null && InputTypeUtils.isAnyPasswordInputType(field.inputType))
                     || mSettings.getCurrent().mInputAttributes.mNoLearning) {
-                android.widget.Toast
-                        .makeText(this, R.string.vibevoice_blocked_private_field, android.widget.Toast.LENGTH_SHORT).show();
+                showVoiceMessage(R.string.vibevoice_blocked_private_field);
                 return;
             }
 
@@ -1686,8 +1713,7 @@ public class LatinIME extends InputMethodService implements
             // draw its waves and reach nobody, and the user would find that out half a minute later
             // when the reconnect window ran out -- with everything they said in the meantime gone.
             if (!hasUsableNetwork()) {
-                android.widget.Toast
-                        .makeText(this, R.string.vibevoice_no_network, android.widget.Toast.LENGTH_LONG).show();
+                showVoiceMessage(R.string.vibevoice_no_network);
                 VibeVoiceDebugLogger.log("Dictation not started: no usable network");
                 return;
             }
@@ -1835,9 +1861,7 @@ public class LatinIME extends InputMethodService implements
                             // transcribed before that is committed rather than dropped.
                             mVoiceLinkDegraded = false;
                             finishVoiceSession(mVoiceComposingText, false);
-                            android.widget.Toast
-                                    .makeText(LatinIME.this, R.string.vibevoice_connection_lost, android.widget.Toast.LENGTH_LONG)
-                                    .show();
+                            showVoiceMessage(R.string.vibevoice_connection_lost);
                             return;
                         }
                         if (VibeVoiceClient.ERR_TRIAL_EXHAUSTED.equals(error)) {
@@ -1849,9 +1873,7 @@ public class LatinIME extends InputMethodService implements
                             launchSettings("vibevoice");
                             return;
                         }
-                        android.widget.Toast
-                                .makeText(LatinIME.this, getString(R.string.vibevoice_error, error), android.widget.Toast.LENGTH_SHORT)
-                                .show();
+                        showVoiceMessage(getString(R.string.vibevoice_error, error));
                         finishVoiceSession(mVoiceComposingText, false);
                     });
                 }
@@ -1881,13 +1903,12 @@ public class LatinIME extends InputMethodService implements
                         final int messageRes = VibeVoiceClient.WARN_MIC_BUSY.equals(code)
                                 ? R.string.vibevoice_mic_busy
                                 : R.string.vibevoice_mic_unavailable;
-                        android.widget.Toast
-                                .makeText(LatinIME.this, messageRes, android.widget.Toast.LENGTH_LONG)
-                                .show();
+                        showVoiceMessage(messageRes);
                         // The client is winding the session down through the normal stop path, so
                         // the pending final result still arrives. Do NOT finish the session here —
                         // doing so is what used to drop the already-transcribed text on the floor.
                         mIsStoppingVoice = true;
+                        redrawSpaceKey();
                     });
                 }
 
@@ -1926,8 +1947,7 @@ public class LatinIME extends InputMethodService implements
             }
             mVibeVoiceClient.startStreaming();
         } catch (Exception e) {
-            android.widget.Toast.makeText(this, getString(R.string.vibevoice_error, e.getMessage()), android.widget.Toast.LENGTH_LONG)
-                    .show();
+            showVoiceMessage(getString(R.string.vibevoice_error, e.getMessage()));
             android.util.Log.e("VibeVoice", "handleVoiceInput error", e);
             mIsStoppingVoice = false;
             updateVoiceInputState(false);
@@ -1965,6 +1985,20 @@ public class LatinIME extends InputMethodService implements
     }
 
     /**
+     * Tells the user something about dictation. In the keyboard when it is on screen, because a
+     * toast from the background is dropped on Android 13+ without the notification permission; a
+     * toast only when there is no keyboard to show it in.
+     */
+    private void showVoiceMessage(final CharSequence message) {
+        if (mKeyboardSwitcher.showVoiceBanner(message)) return;
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
+    }
+
+    private void showVoiceMessage(final int messageRes) {
+        showVoiceMessage(getString(messageRes));
+    }
+
+    /**
      * Puts a whole dictation into the clipboard, and into the clipboard history with it.
      *
      * The system clipboard rather than the history alone: the history is this keyboard's drawer, and
@@ -1992,7 +2026,7 @@ public class LatinIME extends InputMethodService implements
                     (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (clipboard != null)
                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("VibeVoice", text));
-            android.widget.Toast.makeText(this, messageRes, android.widget.Toast.LENGTH_LONG).show();
+            showVoiceMessage(messageRes);
         } catch (Exception e) {
             VibeVoiceDebugLogger.log("Could not copy the dictation: " + e.getMessage());
         }
@@ -2294,8 +2328,8 @@ public class LatinIME extends InputMethodService implements
                 final String message = micSilent
                         ? getString(R.string.vibevoice_mic_silent)
                         : serverUnavailable ? getString(R.string.vibevoice_server_unavailable)
-                        : getString(R.string.vibevoice_nothing_recognized, (int) Math.round(recordedMs / 1000.0));
-                android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
+                        : getString(R.string.vibevoice_nothing_recognized);
+                showVoiceMessage(message);
             }
         } else {
             EditorInfo editorInfo = getCurrentInputEditorInfo();
@@ -2327,7 +2361,7 @@ public class LatinIME extends InputMethodService implements
                     ? getString(R.string.vibevoice_tail_missing_seconds, (int) seconds)
                     : getString(R.string.vibevoice_tail_missing);
             VibeVoiceDebugLogger.log("Told the user the tail may be missing (" + mVoiceTailMissingMs + "ms unanswered)");
-            android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
+            showVoiceMessage(message);
         }
         mVoiceTailMissingMs = -1;
         mVoiceComposingText = "";

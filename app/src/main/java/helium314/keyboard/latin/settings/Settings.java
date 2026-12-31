@@ -122,6 +122,11 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_HAS_DICTATED = "vibevoice_has_dictated";
     public static final String PREF_SETUP_WIZARD_ACTIVE = "vibevoice_setup_wizard_active";
     public static final String PREF_TRIAL_RETRY_TRIGGER = "vibevoice_trial_retry_trigger";
+    public static final String PREF_SETUP_STARTED = "vibevoice_setup_started";
+    public static final String PREF_SETUP_FINISHED = "vibevoice_setup_finished";
+    public static final String PREF_SETUP_STEP = "vibevoice_setup_step";
+    public static final String PREF_SETUP_PREVIOUS_KEYBOARD = "vibevoice_setup_previous_keyboard";
+    public static final String PREF_SETUP_STYLE = "vibevoice_setup_style";
     public static final String PREF_BG_HINT_SHOWN = "vibevoice_background_hint_shown";
     public static final String PREF_OVERLAY_ENABLED = "vibevoice_overlay_enabled";
     public static final String PREF_OVERLAY_ICON = "vibevoice_overlay_icon";
@@ -260,7 +265,9 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
         return switch (key) {
             case PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, PREF_RECENT_EMOJIS,
                  PREF_DONT_SHOW_MISSING_DICTIONARY_DIALOG, PREF_SELECTED_SUBTYPE, PREF_VOICE_KEY_PULSE,
-                 PREF_HAS_DICTATED, PREF_SETUP_WIZARD_ACTIVE, PREF_TRIAL_RETRY_TRIGGER -> false;
+                 PREF_HAS_DICTATED, PREF_SETUP_WIZARD_ACTIVE, PREF_TRIAL_RETRY_TRIGGER,
+                 PREF_SETUP_STARTED, PREF_SETUP_FINISHED, PREF_SETUP_STEP, PREF_SETUP_PREVIOUS_KEYBOARD,
+                 PREF_SETUP_STYLE -> false;
             default -> !key.startsWith(PREF_SAVED_APP_SUBTYPE_PREFIX) && !key.startsWith("floating_pos");
         };
     }
@@ -310,6 +317,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
             ToolbarUtilsKt.clearCustomToolbarKeyCodes();
             loadSettings(mContext, mSettingsValues.mLocale, mSettingsValues.mInputAttributes);
             StatsUtils.onLoadSettings(mSettingsValues);
+            // it keeps its own reference, and would otherwise vibrate and click by the old values until the next restart
+            AudioAndHapticFeedbackManager.getInstance().onSettingsChanged(mSettingsValues);
         } finally {
             mSettingsValuesLock.unlock();
         }

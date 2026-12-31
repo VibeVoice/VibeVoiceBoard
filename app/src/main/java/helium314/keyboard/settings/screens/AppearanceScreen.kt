@@ -55,6 +55,8 @@ import androidx.core.content.edit
 import helium314.keyboard.latin.settings.KeyboardPreset
 import helium314.keyboard.latin.settings.KeyboardPresets
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.FoldableUtils
 import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
 
@@ -73,6 +75,14 @@ fun AppearanceScreen(
         Settings.PREF_KEYBOARD_PRESET,
         Settings.PREF_KEYBOARD_ACCENT,
         SettingsWithoutKey.SWITCHER,
+        Settings.PREF_SHOW_NUMBER_ROW,
+        if (SubtypeSettings.getEnabledSubtypes(true).any { it.locale().language in localesWithLocalizedNumberRow })
+            Settings.PREF_LOCALIZED_NUMBER_ROW else null,
+        if (prefs.getBoolean(Settings.PREF_SHOW_HINTS, Defaults.PREF_SHOW_HINTS)
+            && prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW, Defaults.PREF_SHOW_NUMBER_ROW))
+            Settings.PREF_SHOW_NUMBER_ROW_HINTS else null,
+        if (!prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW, Defaults.PREF_SHOW_NUMBER_ROW))
+            Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS else null,
         R.string.appearance_section_advanced_theme,
         Settings.PREF_THEME_STYLE,
         Settings.PREF_ICON_STYLE,
