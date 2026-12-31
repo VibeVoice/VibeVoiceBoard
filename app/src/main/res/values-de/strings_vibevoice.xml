@@ -219,4 +219,5 @@ SPDX-License-Identifier: GPL-3.0-only
     <string name="setup_try_mic_title">Lass sie dich hören.</string>
     <string name="setup_try_mic_instruction">Für die Spracheingabe braucht es das Mikrofon.</string>
     <string name="setup_try_skip_practice">Übung überspringen</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
 </resources>

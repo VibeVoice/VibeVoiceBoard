@@ -156,6 +156,15 @@ class KeyboardPresetsTest {
     }
 
     @Test
+    fun upgrade_keepsDeleteSwipeSwitchedOff() {
+        // our version codes are far above upstream's, so a migration gated on theirs would never run
+        prefs.edit().clear().putBoolean("delete_swipe", false).putInt(Settings.PREF_VERSION_CODE, 600115).commit()
+        checkVersionUpgrade(context)
+        assertEquals(0, prefs.getInt(Settings.PREF_DELETE_SWIPE, Defaults.PREF_DELETE_SWIPE))
+        assertFalse(prefs.contains("delete_swipe"))
+    }
+
+    @Test
     fun upgrade_reappliesTheFullSamsungPresetOnce() {
         storePreviousSamsung(KeyboardPreset.SAMSUNG)
         checkVersionUpgrade(context)

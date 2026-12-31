@@ -17,6 +17,7 @@ import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.common.encodeBase36
 import helium314.keyboard.latin.database.ClipboardDao
+import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.KeyboardPresets
 import helium314.keyboard.latin.settings.Settings
@@ -24,8 +25,6 @@ import helium314.keyboard.latin.settings.SettingsSubtype
 import helium314.keyboard.latin.settings.SettingsSubtype.Companion.toSettingsSubtype
 import helium314.keyboard.latin.settings.createPrefKeyForBooleanSettings
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
-import helium314.keyboard.latin.utils.DictionaryInfoUtils
-import helium314.keyboard.latin.utils.DictionaryInfoUtils.USER_DICTIONARY_SUFFIX
 import helium314.keyboard.latin.utils.JsonUtils
 import helium314.keyboard.latin.utils.LayoutType
 import helium314.keyboard.latin.utils.LayoutType.Companion.folder
@@ -100,7 +99,7 @@ private object AppUpgrade {
         // clear extracted dictionaries, in case updated version contains newer ones
         DictionaryInfoUtils.getCacheDirectories(context).forEach {
             for (file in it.listFiles()!!) {
-                if (!file.name.endsWith(USER_DICTIONARY_SUFFIX))
+                if (!file.name.endsWith(DictionaryInfoUtils.USER_DICTIONARY_SUFFIX))
                     file.delete()
             }
         }
@@ -714,6 +713,15 @@ private object AppUpgrade {
                     .mapNotNull { it as? String ?: (it as? Int)?.let { StringUtils.newSingleCodePointString(it) } }
                 RecentEmojis.set(old)
                 prefs.edit { remove("emoji_recent_keys")  }
+            }
+        }
+        // Upstream gates this on its own version codes (<= 4201), which ours are all above. The old key
+        // is removed here, so asking for it is enough.
+        if (prefs.contains("delete_swipe")) {
+            val old = prefs.getBoolean("delete_swipe", true)
+            prefs.edit {
+                putInt(Settings.PREF_DELETE_SWIPE, if (old) 1 else 0)
+                remove("delete_swipe")
             }
         }
         if (oldVersion <= LAST_VERSION_WITH_OLD_VIBRATE_AND_DRAW_KEYS_DEFAULTS) {
