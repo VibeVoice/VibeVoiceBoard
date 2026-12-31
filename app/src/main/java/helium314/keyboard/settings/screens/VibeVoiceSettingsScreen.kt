@@ -20,6 +20,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -117,6 +123,23 @@ private fun CollapsibleSection(
             Spacer(modifier = Modifier.size(8.dp))
             content()
         }
+    }
+}
+
+/** Label and switch as one control, so that TalkBack names what it switches. */
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            // what the switch took up by itself; with no onCheckedChange it is smaller
+            .heightIn(min = 48.dp)
+    ) {
+        Text(label, modifier = Modifier.weight(1f).padding(end = 12.dp))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -290,7 +313,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { (context.getActivity() as? SettingsActivity)?.openSetupWizard() }
+                    .clickable(role = Role.Button) { (context.getActivity() as? SettingsActivity)?.openSetupWizard() }
                     .padding(vertical = 14.dp)
             )
             HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp))
@@ -486,41 +509,21 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.outline
             )
             Spacer(modifier = Modifier.size(8.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.vibevoice_background_switch), modifier = Modifier.weight(1f).padding(end = 12.dp))
-                Switch(
-                    checked = backgroundDictation,
-                    onCheckedChange = {
-                        backgroundDictation = it
-                        appPrefs.edit().putBoolean(Settings.PREF_VOICE_BACKGROUND, it).apply()
-                        // Asked here and not at the first session: a session that runs on in the
-                        // background with notifications denied is an open microphone with nothing
-                        // showing it and no button to stop it.
-                        if (it && !notificationsGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    }
-                )
+            SwitchRow(stringResource(R.string.vibevoice_background_switch), backgroundDictation) {
+                backgroundDictation = it
+                appPrefs.edit().putBoolean(Settings.PREF_VOICE_BACKGROUND, it).apply()
+                // Asked here and not at the first session: a session that runs on in the
+                // background with notifications denied is an open microphone with nothing
+                // showing it and no button to stop it.
+                if (it && !notificationsGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
             }
             if (backgroundDictation) {
                 Spacer(modifier = Modifier.size(16.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.vibevoice_overlay_show), modifier = Modifier.weight(1f).padding(end = 12.dp))
-                    Switch(
-                        checked = overlayEnabled,
-                        onCheckedChange = {
-                            overlayEnabled = it
-                            appPrefs.edit().putBoolean(Settings.PREF_OVERLAY_ENABLED, it).apply()
-                        }
-                    )
+                SwitchRow(stringResource(R.string.vibevoice_overlay_show), overlayEnabled) {
+                    overlayEnabled = it
+                    appPrefs.edit().putBoolean(Settings.PREF_OVERLAY_ENABLED, it).apply()
                 }
                 Spacer(modifier = Modifier.size(12.dp))
                 Text(
@@ -770,7 +773,8 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                 },
                 title = { Text(stringResource(R.string.vibevoice_report_bug_dialog_title)) },
                 text = {
-                    Column {
+                    // scrolls, so that nothing is cut off with large text or in landscape
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
                         OutlinedTextField(
                             value = bugDescription,
                             onValueChange = { bugDescription = it },
@@ -793,6 +797,7 @@ fun VibeVoiceSettingsScreen(onClickBack: () -> Unit) {
                             Spacer(modifier = Modifier.size(12.dp))
                             Text(
                                 status,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = if (isBugReportSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                             )
