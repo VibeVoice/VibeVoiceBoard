@@ -715,13 +715,13 @@ private object AppUpgrade {
                 prefs.edit { remove("emoji_recent_keys")  }
             }
         }
-        if (oldVersion <= 4201) {
-            if (prefs.contains("delete_swipe")) {
-                val old = prefs.getBoolean("delete_swipe", true)
-                prefs.edit {
-                    putInt(Settings.PREF_DELETE_SWIPE, if (old) 1 else 0)
-                    remove("delete_swipe")
-                }
+        // Upstream gates this on its own version codes (<= 4201), which ours are all above. The old key
+        // is removed here, so asking for it is enough.
+        if (prefs.contains("delete_swipe")) {
+            val old = prefs.getBoolean("delete_swipe", true)
+            prefs.edit {
+                putInt(Settings.PREF_DELETE_SWIPE, if (old) 1 else 0)
+                remove("delete_swipe")
             }
         }
         if (oldVersion <= LAST_VERSION_WITH_OLD_VIBRATE_AND_DRAW_KEYS_DEFAULTS) {
