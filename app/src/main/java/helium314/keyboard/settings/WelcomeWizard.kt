@@ -57,6 +57,11 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -474,14 +479,15 @@ fun WelcomeWizard(
         active: Boolean,
         brand: Boolean = false,
         primary: Boolean = active,
-        onClick: () -> Unit
+        // null for a row that only states something
+        onClick: (() -> Unit)?
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .clip(cardShape)
                 .background(if (primary) Brand.accent(dark).copy(alpha = if (dark) 0.20f else 0.14f) else stepBackgroundColor)
-                .clickable { onClick() }
+                .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier.semantics(true) {})
                 .heightIn(min = 52.dp)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -595,7 +601,11 @@ fun WelcomeWizard(
                             .background(color = stepBackgroundColor)
                             .padding(14.dp)
                     ) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        // the state is otherwise in the icon and its colour alone
+                        Row(
+                            Modifier.fillMaxWidth().semantics(true) { toggleableState = ToggleableState(isImeEnabled) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Icon(
                                 painterResource(if (isImeEnabled) R.drawable.ic_setup_check else R.drawable.ic_setup_open),
                                 null,
@@ -611,7 +621,10 @@ fun WelcomeWizard(
                             )
                         }
                         Spacer(Modifier.height(12.dp))
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier.fillMaxWidth().semantics(true) { toggleableState = ToggleableState(isImeCurrent) },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Icon(
                                 painterResource(if (isImeCurrent) R.drawable.ic_setup_check else R.drawable.ic_setup_open),
                                 null,
@@ -753,8 +766,10 @@ fun WelcomeWizard(
                                 )
                             },
                             text = {
+                                // scrolls, so that large text in landscape cannot cut the disclosure off
                                 Text(
                                     stringResource(R.string.setup_mic_disclosure),
+                                    Modifier.verticalScroll(rememberScrollState()),
                                     style = MaterialTheme.typography.bodyLarge.merge(color = textColor)
                                 )
                             },
@@ -845,7 +860,7 @@ fun WelcomeWizard(
                                 .fillMaxWidth()
                                 .clip(cardShape)
                                 .background(color = stepBackgroundColor)
-                                .clickable(enabled = !isConnecting) { performTrialRequest(withRetry = true) }
+                                .clickable(enabled = !isConnecting, role = Role.Button) { performTrialRequest(withRetry = true) }
                                 .padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -928,7 +943,7 @@ fun WelcomeWizard(
                     Spacer(Modifier.height(8.dp))
                     if (linked) {
                         LinkedMark(celebrate = !linkedOnArrival && !celebrated) { celebrated = true }
-                        ActionRow(R.drawable.ic_setup_check, stringResource(R.string.setup_link_done), true, primary = false) { }
+                        ActionRow(R.drawable.ic_setup_check, stringResource(R.string.setup_link_done), true, primary = false, onClick = null)
                         Spacer(Modifier.height(8.dp))
                         ActionRow(R.drawable.ic_setup_select, stringResource(R.string.setup_next_action), true) {
                             step = STEP_FLOATING_MARK
@@ -1036,7 +1051,7 @@ fun WelcomeWizard(
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .clickable {
+                                .clickable(role = Role.Button) {
                                     ctx.prefs().edit().putBoolean(KeySettings.PREF_VOICE_BACKGROUND, false).apply()
                                     step = STEP_STYLE
                                 }
@@ -1128,24 +1143,39 @@ fun WelcomeWizard(
             ) {
                 // Not for the hero and the closing screen: bigText has nothing for them, and the split
                 // left a blank 40 % column beside a squeezed screen.
-                if (useWideLayout && !heroLike)
-                    Row(if (pinned) Modifier.fillMaxSize() else Modifier) {
-                        Box(Modifier.weight(0.4f)) {
-                            bigText()
-                        }
-                        Box(Modifier.weight(0.6f)) {
-                            steps()
-                        }
-                    }
-                else
-                    Column(if (pinned) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
-                        bigText()
-                        steps()
-                    }
+                WizardLayout(
+                    split = useWideLayout && !heroLike,
+                    pinned = pinned,
+                    title = { bigText() },
+                    steps = { steps() }
+                )
             }
         }
         }
     }
+}
+
+/** The wordmark above the current step, or beside it on a wide and low screen. */
+@Composable
+internal fun WizardLayout(split: Boolean, pinned: Boolean, title: @Composable () -> Unit, steps: @Composable () -> Unit) {
+    // Moved, not composed anew at the other place: saved state is found again by its place in the
+    // composition, so turning the phone lost the pending link, the practice text and the rest.
+    val currentSteps by rememberUpdatedState(steps)
+    val movableSteps = remember { movableContentOf { currentSteps() } }
+    if (split)
+        Row(if (pinned) Modifier.fillMaxSize() else Modifier) {
+            Box(Modifier.weight(0.4f)) {
+                title()
+            }
+            Box(Modifier.weight(0.6f)) {
+                movableSteps()
+            }
+        }
+    else
+        Column(if (pinned) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+            title()
+            movableSteps()
+        }
 }
 
 /**

@@ -28,6 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.graphics.Color
@@ -40,8 +44,12 @@ import androidx.core.app.BundleCompat
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 private const val VIBEVOICE_API_KEY_PREF = "vibevoice_api_key"
+
+/** Read out by TalkBack when it appears or changes, wherever the focus is. */
+private fun Modifier.announced() = semantics { liveRegion = LiveRegionMode.Polite }
 
 /**
  * Linking a VibeVoice account, as one piece.
@@ -80,7 +88,13 @@ fun VibeVoiceLinkPanel(
     errorColor: Color = MaterialTheme.colorScheme.error,
     trigger: @Composable (enabled: Boolean, loading: Boolean, onClick: () -> Unit) -> Unit = { enabled, loading, onClick ->
         Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            if (loading) CircularProgressIndicator(modifier = Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
+            if (loading) {
+                val opening = stringResource(R.string.vibevoice_opening_browser)
+                CircularProgressIndicator(
+                    modifier = Modifier.size(24.dp).semantics { contentDescription = opening },
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
             else Text(stringResource(R.string.vibevoice_link_account))
         }
     },
@@ -110,23 +124,25 @@ fun VibeVoiceLinkPanel(
                 errorMessage = context.getString(R.string.vibevoice_linking_failed, "expired_token")
                 return
             }
-            val tokenRes = VibeVoiceClient.pollForToken(code) ?: continue
-            if (tokenRes.has("api_key")) {
-                prefs.edit().putString(VIBEVOICE_API_KEY_PREF, tokenRes.getString("api_key")).apply()
-                userCode = null
-                deviceCode = null
-                bringAppToForeground(context)
-                onLinked()
-                return
-            } else if (tokenRes.optString("error") == "slow_down") {
+            when (val answer = tokenAnswer(VibeVoiceClient.pollForToken(code))) {
+                is TokenAnswer.Linked -> {
+                    prefs.edit().putString(VIBEVOICE_API_KEY_PREF, answer.apiKey).apply()
+                    userCode = null
+                    deviceCode = null
+                    bringAppToForeground(context)
+                    onLinked()
+                    return
+                }
                 // RFC 8628 3.5: keep polling, five seconds slower. Treating it as fatal threw
                 // away a pairing that was about to succeed.
-                interval += 5
-            } else if (tokenRes.optString("error") != "authorization_pending") {
-                userCode = null
-                deviceCode = null
-                errorMessage = context.getString(R.string.vibevoice_linking_failed, tokenRes.optString("error"))
-                return
+                TokenAnswer.SlowDown -> interval += 5
+                TokenAnswer.Wait -> {}
+                is TokenAnswer.Refused -> {
+                    userCode = null
+                    deviceCode = null
+                    errorMessage = context.getString(R.string.vibevoice_linking_failed, answer.error)
+                    return
+                }
             }
         }
     }
@@ -220,7 +236,7 @@ fun VibeVoiceLinkPanel(
                 TextButton(onClick = { userCode = null; deviceCode = null }) {
                     Text(stringResource(android.R.string.cancel), color = codeColor)
                 }
-                errorMessage?.let { Text(it, color = errorColor, style = MaterialTheme.typography.bodyMedium) }
+                errorMessage?.let { Text(it, Modifier.announced(), color = errorColor, style = MaterialTheme.typography.bodyMedium) }
             }
         } else {
             trigger(!isLoading, isLoading) { startLinking() }
@@ -229,12 +245,33 @@ fun VibeVoiceLinkPanel(
                 Box(modifier = cardModifier.fillMaxWidth()) {
                     Text(
                         errorMessage!!,
+                        modifier = Modifier.announced(),
                         color = errorColor,
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
             }
         }
+    }
+}
+
+internal sealed interface TokenAnswer {
+    data class Linked(val apiKey: String) : TokenAnswer
+    data class Refused(val error: String) : TokenAnswer
+    data object SlowDown : TokenAnswer
+    data object Wait : TokenAnswer
+}
+
+/** What one answer of the token endpoint means for the poll. Null is no readable answer at all. */
+internal fun tokenAnswer(body: JSONObject?): TokenAnswer {
+    if (body == null) return TokenAnswer.Wait
+    if (body.has("api_key")) return TokenAnswer.Linked(body.getString("api_key"))
+    return when (val error = body.optString("error")) {
+        // A refusal names its error (RFC 8628 3.5). JSON without one is a rate limit or a server
+        // or proxy fault, which the next poll may well get past; the code's expiry still ends it.
+        "", "authorization_pending" -> TokenAnswer.Wait
+        "slow_down" -> TokenAnswer.SlowDown
+        else -> TokenAnswer.Refused(error)
     }
 }
 

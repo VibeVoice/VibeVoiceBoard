@@ -1,6 +1,8 @@
 package helium314.keyboard.latin.vibevoice
 
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.window.DialogProperties
 import android.Manifest
 import android.annotation.SuppressLint
@@ -80,7 +82,8 @@ class PermissionActivity : ComponentActivity() {
                     properties = DialogProperties(usePlatformDefaultWidth = false),
                     modifier = Modifier.padding(horizontal = 16.dp).widthIn(max = 480.dp),
                     title = { Text(stringResource(R.string.vibevoice_mic_disclosure_title)) },
-                    text = { Text(stringResource(R.string.setup_mic_disclosure)) },
+                    // scrolls, so that large text in landscape cannot cut the disclosure off
+                    text = { Text(stringResource(R.string.setup_mic_disclosure), Modifier.verticalScroll(rememberScrollState())) },
                     confirmButton = {
                         TextButton(onClick = { request.launch(Manifest.permission.RECORD_AUDIO) }) {
                             Text(stringResource(R.string.vibevoice_mic_continue))
