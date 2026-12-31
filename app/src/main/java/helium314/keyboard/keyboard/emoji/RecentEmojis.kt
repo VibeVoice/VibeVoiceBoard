@@ -19,6 +19,8 @@ object RecentEmojis {
     @JvmStatic
     fun add(emoji: String) {
         if (emoji.isEmpty()) return
+        // here and not at the callers: emoji search and emoji suggestions write without going through the palette
+        if (Settings.getValues()?.mIncognitoModeEnabled == true) return
         val recents = get()
         recents.removeAll { it == emoji }
         recents.add(0, emoji)

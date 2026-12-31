@@ -855,6 +855,15 @@ class InputLogicTest {
         checkConnectionConsistency()
     }
 
+    @Test fun `suggestion is committed when the word it should replace is not there`() {
+        reset()
+        setText("hello ")
+        val info = SuggestedWordInfo("world", "", 0, 0, dict, 0, 0).apply { wordToReplace = "zzz" }
+        latinIME.pickSuggestionManually(info)
+        handleMessages()
+        assertEquals("hello world", textBeforeCursor.trimEnd())
+    }
+
     private val dict = Dictionary.PhonyDictionary("null")
     // like selecting a suggestion from strip
     private fun pickSuggestion(suggestion: String) {
